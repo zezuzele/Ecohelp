@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>EcoHelp — Plataforma Inteligente de Reciclagem</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#2ECC71;--blue:#3498DB;--yellow:#F1C40F;--red:#E74C3C;
+  --brown:#A0522D;--dark:#1A2F1A;--light:#F0FFF4;
+  --shadow:0 8px 32px rgba(46,204,113,.15);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-top:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:'Nunito',sans-serif;background:var(--light);color:var(--dark);overflow-x:hidden}
+
+/* NAV BAR */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:999;
+  background:rgba(255,255,255,.96);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:2px solid rgba(46,204,113,.2);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;padding-top:var(--safe-top);
+  height:calc(62px + var(--safe-top));
+  box-shadow:0 4px 24px rgba(46,204,113,.1)
+}
+/* Logo */
+.nav-logo{
+  display:flex;align-items:center;gap:10px;
+  text-decoration:none;flex-shrink:0
+}
+.nav-logo-icon{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,#2ECC71,#1a8f4e);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.15rem;
+  box-shadow:0 3px 10px rgba(46,204,113,.35)
+}
+.nav-logo-text{display:flex;flex-direction:column;line-height:1}
+.nav-logo-text b{
+  font-family:'Baloo 2',cursive;font-size:1.15rem;
+  color:var(--dark);letter-spacing:-.3px
+}
+.nav-logo-text small{
+  font-size:.58rem;font-weight:800;color:#2ECC71;
+  letter-spacing:1.2px;text-transform:uppercase;margin-top:1px
+}
+/* Desktop links */
+.nav-links{display:flex;align-items:center;gap:2px}
+.nav-links a{
+  text-decoration:none;padding:7px 13px;border-radius:22px;
+  font-weight:700;font-size:.76rem;color:#444;
+  transition:.2s;white-space:nowrap;
+  border:1.5px solid transparent
+}
+.nav-links a:hover{
+  background:#f0fff4;color:var(--green);
+  border-color:rgba(46,204,113,.25)
+}
+/* CTA link */
+.nav-links a.nav-cta{
+  background:linear-gradient(135deg,#2ECC71,#27AE60);
+  color:#fff;margin-left:6px;
+  box-shadow:0 3px 10px rgba(46,204,113,.3)
+}
+.nav-links a.nav-cta:hover{
+  background:linear-gradient(135deg,#27AE60,#1e8449);
+  transform:translateY(-1px);box-shadow:0 5px 14px rgba(46,204,113,.4)
+}
+.hamburger{
+  display:none;flex-direction:column;justify-content:center;align-items:center;
+  gap:5px;cursor:pointer;padding:8px;border:none;
+  background:rgba(46,204,113,.08);border-radius:10px;
+  transition:.2s;width:40px;height:40px;
+  border:1.5px solid rgba(46,204,113,.2)
+}
+.hamburger span{
+  display:block;width:20px;height:2px;background:var(--dark);
+  border-radius:2px;transition:.35s cubic-bezier(.4,0,.2,1)
+}
+.hamburger.open{background:rgba(46,204,113,.15);border-color:rgba(46,204,113,.4)}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* ===== OVERLAY ===== */
+.menu-overlay{
+  position:fixed;inset:0;z-index:1000;opacity:0;visibility:hidden;
+  transition:opacity .4s ease,visibility .4s ease;
+  background:rgba(4,18,8,.75);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)
+}
+.menu-overlay.open{opacity:1;visibility:visible}
+
+/* ===== DRAWER CONTAINER ===== */
+.mobile-drawer{
+  position:fixed;top:0;right:0;bottom:0;
+  width:min(88vw,340px);z-index:1001;
+  display:flex;flex-direction:column;overflow:hidden;
+  padding-bottom:var(--safe-bottom);
+  transform:translateX(110%);
+  transition:transform .42s cubic-bezier(.16,1,.3,1);
+  background:#071a0d !important;
+  border-left:1px solid rgba(46,204,113,.15);
+  box-shadow:-24px 0 80px rgba(0,0,0,.6)
+}
+.mobile-drawer *{box-sizing:border-box}
+.mobile-drawer.open{transform:translateX(0)}
+
+/* Glow top-right */
+.mobile-drawer::after{
+  content:'';position:absolute;top:-100px;right:-80px;
+  width:320px;height:320px;border-radius:50%;
+  background:radial-gradient(circle,rgba(46,204,113,.18),transparent 68%);
+  pointer-events:none;z-index:0;
+  animation:dGlow 5s ease-in-out infinite
+}
+/* Glow bottom-left */
+.mobile-drawer::before{
+  content:'';position:absolute;bottom:-80px;left:-60px;
+  width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(39,174,96,.12),transparent 65%);
+  pointer-events:none;z-index:0;
+  animation:dGlow 5s ease-in-out infinite reverse
+}
+@keyframes dGlow{0%,100%{opacity:.7;transform:scale(1)}50%{opacity:1;transform:scale(1.2)}}
+
+/* ===== DRAWER HEADER ===== */
+.drawer-header{
+  position:relative;z-index:2;
+  padding:calc(18px + var(--safe-top)) 18px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid rgba(255,255,255,.06)
+}
+.d-logo{display:flex;align-items:center;gap:10px}
+.d-logo-pill{
+  display:flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,rgba(46,204,113,.25),rgba(46,204,113,.1));
+  border:1px solid rgba(46,204,113,.3);
+  border-radius:14px;padding:8px 14px 8px 10px
+}
+.d-logo-icon{
+  width:30px;height:30px;border-radius:9px;
+  background:linear-gradient(135deg,#2ECC71,#1a7a42);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;box-shadow:0 2px 8px rgba(46,204,113,.4);
+  animation:iconWiggle 3.5s ease-in-out infinite
+}
+@keyframes iconWiggle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.d-logo-name{font-family:'Baloo 2',cursive;font-size:1.15rem;color:#fff;line-height:1}
+.d-logo-tag{font-size:.57rem;font-weight:800;color:#2ECC71;letter-spacing:1.2px;text-transform:uppercase;margin-top:2px}
+
+.d-close{
+  width:36px;height:36px;border-radius:10px;
+  border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.05);color:rgba(255,255,255,.6);
+  font-size:.95rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:.2s;flex-shrink:0
+}
+.d-close:hover{background:rgba(255,255,255,.12);color:#fff;transform:rotate(90deg)}
+
+/* ===== STATUS STRIP ===== */
+.d-status{
+  position:relative;z-index:2;
+  margin:14px 16px 0;
+  background:linear-gradient(90deg,rgba(46,204,113,.1),rgba(46,204,113,.05));
+  border:1px solid rgba(46,204,113,.18);border-radius:12px;
+  padding:10px 14px;display:flex;align-items:center;gap:10px
+}
+.d-status-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:#2ECC71;flex-shrink:0;
+  box-shadow:0 0 0 0 rgba(46,204,113,.4);
+  animation:ping 2s ease-in-out infinite
+}
+@keyframes ping{
+  0%{box-shadow:0 0 0 0 rgba(46,204,113,.5)}
+  70%{box-shadow:0 0 0 7px rgba(46,204,113,0)}
+  100%{box-shadow:0 0 0 0 rgba(46,204,113,0)}
+}
+.d-status-info{flex:1}
+.d-status-line1{font-size:.74rem;font-weight:800;color:rgba(255,255,255,.85)}
+.d-status-line2{font-size:.6rem;color:rgba(255,255,255,.35);margin-top:1px}
+.d-status-year{
+  font-family:'Baloo 2',cursive;font-size:.9rem;font-weight:800;
+  color:#F1C40F;background:rgba(241,196,15,.1);
+  border:1px solid rgba(241,196,15,.25);border-radius:8px;
+  padding:3px 9px;flex-shrink:0
+}
+
+/* ===== NAV ITEMS ===== */
+.drawer-nav{
+  flex:1;overflow-y:auto;padding:14px 12px 8px;
+  display:flex;flex-direction:column;gap:2px;
+  position:relative;z-index:2;scrollbar-width:none;
+  background:#071a0d
+}
+.drawer-nav::-webkit-scrollbar{display:none}
+
+.d-section{
+  font-size:.58rem;font-weight:900;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(255,255,255,.22);padding:10px 8px 5px;
+  display:flex;align-items:center;gap:8px
+}
+.d-section::after{
+  content:'';flex:1;height:1px;
+  background:linear-gradient(90deg,rgba(255,255,255,.08),transparent)
+}
+
+.d-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 12px;border-radius:12px;
+  text-decoration:none;background:transparent;
+  transition:all .18s cubic-bezier(.4,0,.2,1);
+  border:1px solid transparent;cursor:pointer;
+  opacity:0;transform:translateX(20px)
+}
+.d-item:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.07);transform:translateX(3px)}
+.d-item.d-active{background:rgba(46,204,113,.13);border-color:rgba(46,204,113,.25);transform:translateX(3px)}
+
+.d-icon{
+  width:40px;height:40px;border-radius:12px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;transition:.18s;
+  box-shadow:0 4px 12px rgba(0,0,0,.3)
+}
+.d-item:hover .d-icon{transform:scale(1.1) rotate(-4deg)}
+
+.d-ic-green{background:linear-gradient(135deg,#27ae60,#145a32)}
+.d-ic-blue{background:linear-gradient(135deg,#2980b9,#1a3c6e)}
+.d-ic-teal{background:linear-gradient(135deg,#16a085,#0b5345)}
+.d-ic-violet{background:linear-gradient(135deg,#8e44ad,#4a235a)}
+.d-ic-gold{background:linear-gradient(135deg,#d4ac0d,#7d6608)}
+.d-ic-sky{background:linear-gradient(135deg,#0097a7,#004d54)}
+.d-ic-red{background:linear-gradient(135deg,#c0392b,#6e1a12)}
+.d-ic-navy{background:linear-gradient(135deg,#4a5568,#1a202c)}
+.d-ic-lime{background:linear-gradient(135deg,#7cb342,#33691e)}
+
+.d-info{flex:1;min-width:0}
+.d-name{font-size:.9rem;font-weight:800;color:rgba(255,255,255,.85) !important;line-height:1.2}
+.d-desc{font-size:.63rem;color:rgba(255,255,255,.38) !important;margin-top:2px;font-weight:600}
+.d-item:hover .d-name,.d-item.d-active .d-name{color:#fff !important}
+.d-item:hover .d-desc{color:rgba(255,255,255,.55) !important}
+.d-item.d-active .d-desc{color:rgba(46,204,113,.7) !important}
+
+/* Force entire drawer dark */
+#mobileMenu,.mobile-drawer,.drawer-header,.d-status,.drawer-nav,.drawer-footer,
+.d-logo,.d-logo-pill,.d-section{background-color:transparent}
+#mobileMenu{background:#071a0d !important}
+
+.d-arr{
+  font-size:.65rem;color:rgba(255,255,255,.15);
+  flex-shrink:0;transition:.18s
+}
+.d-item:hover .d-arr,.d-item.d-active .d-arr{color:rgba(255,255,255,.4);transform:translateX(2px)}
+
+/* Stagger in */
+.mobile-drawer.open .d-item{opacity:1;transform:translateX(0)}
+.mobile-drawer.open .d-item:nth-child(1){transition:opacity .32s .06s ease,transform .38s .06s cubic-bezier(.16,1,.3,1),background .18s,border .18s}
+.mobile-drawer.open .d-item:nth-child(2){transition:opacity .32s .10s ease,transform .38s .10s cubic-bezier(.16,1,.3,1),background .18s,border .18s}
+.mobile-drawer.open .d-item:nth-child(3){transition:opacity .32s .14s ease,transform .38s .14s cubic-bezier(.16,1,.3,1),background .18s,border .18s}
+.mobile-drawer.open .d-item:nth-child(4){transition:opacity .32s .18s ease,transform .38s .18s cubic-bezier(.16,1,.3,1),background .18s,border .18s}
+.mobile-drawer.open .d-item:nth-child(5){transition:opacity .32s .22s ease,transform .38s .22s cubic-bezier(.16,1,.3,1),background .18s,border .18s}
+.mobile-drawer.open .d-item:nth-child(6){transition:opacity .32s .26s ease,transform .38s .26s cubic-bezier(.16,1,.3,1),background .18s,border .18s}
+.mobile-drawer.open .d-item:nth-child(7){transition:opacity .32s .30s ease,transform .38s .30s cubic-bezier(.16,1,.3,1),background .18s,border .18s}
+.mobile-drawer.open .d-item:nth-child(8){transition:opacity .32s .34s ease,transform .38s .34s cubic-bezier(.16,1,.3,1),background .18s,border .18s}
+.mobile-drawer.open .d-item:nth-child(9){transition:opacity .32s .38s ease,transform .38s .38s cubic-bezier(.16,1,.3,1),background .18s,border .18s}
+
+/* ===== DRAWER FOOTER ===== */
+.drawer-footer{
+  position:relative;z-index:2;
+  padding:14px 16px calc(16px + var(--safe-bottom));
+  border-top:1px solid rgba(255,255,255,.05)
+}
+.d-footer-row{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);
+  border-radius:12px;padding:10px 12px
+}
+.d-footer-icon{
+  width:32px;height:32px;border-radius:9px;
+  background:linear-gradient(135deg,rgba(46,204,113,.2),rgba(46,204,113,.08));
+  border:1px solid rgba(46,204,113,.2);
+  display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0
+}
+.d-footer-info{flex:1}
+.d-footer-name{font-size:.72rem;font-weight:800;color:rgba(255,255,255,.6)}
+.d-footer-school{font-size:.6rem;color:rgba(255,255,255,.25);margin-top:1px}
+.d-footer-badge{
+  font-size:.68rem;font-weight:800;
+  color:#2ECC71;background:rgba(46,204,113,.12);
+  border:1px solid rgba(46,204,113,.2);
+  border-radius:7px;padding:3px 8px;flex-shrink:0
+}
+
+/* HERO */
+#home{min-height:100vh;min-height:-webkit-fill-available;
+  background:linear-gradient(135deg,#0A3D1A 0%,#1A6B35 40%,#27AE60 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:120px 20px 80px;position:relative;overflow:hidden}
+.c{position:absolute;border-radius:50%;opacity:.07;animation:float 6s ease-in-out infinite}
+.c1{width:400px;height:400px;background:var(--yellow);top:-100px;left:-100px}
+.c2{width:300px;height:300px;background:var(--blue);bottom:-80px;right:-80px;animation-delay:2s}
+.c3{width:200px;height:200px;background:var(--red);top:50%;left:10%;animation-delay:4s}
+@keyframes float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-28px) scale(1.04)}}
+.hero-badge{background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.3);color:#fff;
+  padding:6px 20px;border-radius:20px;font-size:.84rem;font-weight:700;display:inline-block;margin-bottom:18px;letter-spacing:1px}
+#home h1{font-family:'Baloo 2',cursive;font-size:clamp(2rem,6vw,4.2rem);color:#fff;line-height:1.1;margin-bottom:14px;text-shadow:0 4px 20px rgba(0,0,0,.3)}
+#home h1 span{color:var(--yellow)}
+#home>p{color:rgba(255,255,255,.85);font-size:clamp(.95rem,2.5vw,1.1rem);max-width:540px;margin:0 auto 32px;line-height:1.6}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn{padding:13px 22px;border-radius:30px;font-weight:800;font-size:.9rem;cursor:pointer;border:none;
+  transition:.25s;text-decoration:none;display:inline-flex;align-items:center;gap:7px;font-family:'Nunito',sans-serif;
+  touch-action:manipulation;min-height:44px}
+.btn-primary{background:var(--yellow);color:var(--dark)}
+.btn-primary:hover{background:#f39c12;transform:translateY(-3px);box-shadow:0 8px 24px rgba(241,196,15,.5)}
+.btn-secondary{background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.4)}
+.btn-secondary:hover{background:rgba(255,255,255,.25);transform:translateY(-3px)}
+.scroll-down{margin-top:44px;color:rgba(255,255,255,.55);font-size:.78rem;animation:bounce 2s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+
+section{padding:64px 16px}
+.section-header{text-align:center;margin-bottom:44px}
+.section-header h2{font-family:'Baloo 2',cursive;font-size:clamp(1.6rem,4vw,2.7rem);color:var(--dark);margin-bottom:10px}
+.section-header p{color:#555;font-size:.95rem;max-width:560px;margin:0 auto}
+.tag{display:inline-block;background:var(--green);color:#fff;padding:4px 14px;border-radius:20px;
+  font-size:.73rem;font-weight:800;letter-spacing:1px;margin-bottom:12px;text-transform:uppercase}
+
+/* CORES */
+#cores{background:#fff}
+.cores-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;max-width:1100px;margin:0 auto}
+.cor-card{border-radius:20px;padding:22px 14px;text-align:center;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.12);transition:.3s;cursor:default}
+.cor-card:hover{transform:translateY(-8px) scale(1.03)}
+.cor-card .icon{font-size:2.4rem;margin-bottom:10px}
+.cor-card h3{font-family:'Baloo 2',cursive;font-size:1.1rem;margin-bottom:7px}
+.cor-card p{font-size:.78rem;opacity:.9;line-height:1.5}
+.cor-azul{background:linear-gradient(135deg,#2980B9,#3498DB)}
+.cor-verde{background:linear-gradient(135deg,#27AE60,#2ECC71)}
+.cor-amarelo{background:linear-gradient(135deg,#E67E22,#F1C40F);color:#2d1f00}
+.cor-vermelho{background:linear-gradient(135deg,#C0392B,#E74C3C)}
+.cor-marrom{background:linear-gradient(135deg,#6D4C41,#A0522D)}
+.cor-preto{background:linear-gradient(135deg,#1a1a2e,#16213e)}
+
+/* SOBRE */
+#sobre{background:linear-gradient(135deg,#F0FFF4,#E8F5E9)}
+.sobre-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;max-width:1000px;margin:0 auto}
+.sobre-card{background:#fff;border-radius:20px;padding:22px;box-shadow:var(--shadow);border-left:5px solid var(--green);transition:.3s}
+.sobre-card:hover{transform:translateY(-4px)}
+.sobre-card .icon{font-size:1.8rem;margin-bottom:10px}
+.sobre-card h3{font-weight:800;margin-bottom:7px;font-size:.95rem}
+.sobre-card p{color:#555;font-size:.85rem;line-height:1.6}
+
+/* IDENTIFICADOR */
+#identificador{background:#fff}
+.id-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;max-width:1000px;margin:0 auto}
+.id-card{border-radius:18px;padding:18px;text-align:center;background:var(--light);border:2px solid #e0ffe0;transition:.3s}
+.id-card:hover{background:#fff;box-shadow:var(--shadow);transform:translateY(-4px)}
+.id-card .emoji{font-size:2rem;margin-bottom:8px}
+.id-card h4{font-weight:800;margin-bottom:5px;font-size:.88rem}
+.tag-rec{display:inline-block;padding:3px 10px;border-radius:12px;font-size:.7rem;font-weight:700;margin-bottom:6px}
+.rec{background:#d4edda;color:#155724}.nao-rec{background:#f8d7da;color:#721c24}
+.id-card .color-bag{width:22px;height:22px;border-radius:50%;display:inline-block;margin:4px auto;border:3px solid rgba(0,0,0,.1)}
+.id-card p{font-size:.78rem;color:#555}
+
+/* ===== JOGOS ===== */
+#jogos{background:linear-gradient(135deg,#1A2F1A,#0d4d22);padding:70px 16px}
+#jogos .section-header h2,#jogos .section-header p{color:#fff}
+.diff-selector{display:flex;gap:8px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
+.diff-btn{padding:8px 18px;border-radius:20px;border:2px solid rgba(255,255,255,.3);background:transparent;
+  color:#fff;font-weight:700;font-size:.8rem;cursor:pointer;transition:.2s;font-family:'Nunito',sans-serif;
+  min-height:40px;touch-action:manipulation}
+.diff-btn.active{border-color:transparent}
+.diff-btn[data-d="facil"].active{background:#2ECC71}
+.diff-btn[data-d="medio"].active{background:#F1C40F;color:#1a1a1a}
+.diff-btn[data-d="dificil"].active{background:#E74C3C}
+.diff-label{text-align:center;margin-bottom:18px;font-size:.8rem;font-weight:700}
+.diff-label.facil{color:#2ECC71}.diff-label.medio{color:#F1C40F}.diff-label.dificil{color:#E74C3C}
+.jogos-tabs{display:flex;gap:6px;justify-content:center;margin-bottom:22px;flex-wrap:wrap}
+.tab-btn{padding:9px 14px;border-radius:20px;border:2px solid rgba(255,255,255,.25);background:transparent;
+  color:#fff;font-weight:700;font-size:.78rem;cursor:pointer;transition:.25s;font-family:'Nunito',sans-serif;
+  min-height:40px;touch-action:manipulation}
+.tab-btn.active,.tab-btn:hover{background:var(--yellow);color:var(--dark);border-color:var(--yellow)}
+.jogo-area{background:rgba(255,255,255,.05);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-radius:20px;padding:24px 16px;max-width:900px;margin:0 auto;border:1px solid rgba(255,255,255,.1)}
+.jogo-panel{display:none}.jogo-panel.active{display:block}
+
+/* DRAG */
+.drag-header{text-align:center;margin-bottom:16px}
+.drag-header h3{color:#fff;font-family:'Baloo 2',cursive;font-size:1.4rem}
+.drag-header p{color:rgba(255,255,255,.7);font-size:.85rem}
+.stats-bar{display:flex;gap:10px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.1);padding:6px 14px;border-radius:16px;color:#fff;font-weight:700;font-size:.82rem}
+.stat span{color:var(--yellow)}
+.items-area{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:60px;
+  padding:12px;background:rgba(255,255,255,.07);border-radius:14px;margin-bottom:16px}
+.drag-item{background:#fff;border-radius:12px;padding:10px 14px;cursor:grab;font-size:.92rem;
+  font-weight:700;display:flex;align-items:center;gap:6px;user-select:none;transition:.2s;
+  box-shadow:0 4px 12px rgba(0,0,0,.2);touch-action:none;min-height:44px}
+.drag-item:hover{transform:scale(1.06);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.drag-item:active{cursor:grabbing;opacity:.7}
+.bins-area{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.bin{width:90px;min-height:90px;border-radius:14px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:5px;font-weight:800;font-size:.72rem;
+  border:3px dashed rgba(255,255,255,.4);transition:.2s;cursor:default;padding:8px;text-align:center}
+.bin.drag-over{transform:scale(1.1);border-style:solid;box-shadow:0 0 20px rgba(255,255,255,.2)}
+.bin-azul{background:rgba(52,152,219,.3);border-color:#3498DB;color:#74c8ff}
+.bin-verde{background:rgba(46,204,113,.3);border-color:#2ECC71;color:#7dffba}
+.bin-amarelo{background:rgba(241,196,15,.3);border-color:#F1C40F;color:#ffe94d}
+.bin-vermelho{background:rgba(231,76,60,.3);border-color:#E74C3C;color:#ff9f9f}
+.bin-marrom{background:rgba(160,82,45,.3);border-color:#A0522D;color:#d4a57a}
+.bin .bin-icon{font-size:1.6rem}
+.feedback{text-align:center;padding:10px;border-radius:12px;margin-top:12px;font-weight:800;font-size:.95rem;display:none}
+.feedback.ok{background:rgba(46,204,113,.2);color:#7dffba;display:block}
+.feedback.err{background:rgba(231,76,60,.2);color:#ff9f9f;display:block}
+.btn-reset{display:block;margin:12px auto 0;padding:10px 24px;background:var(--yellow);color:var(--dark);
+  border:none;border-radius:20px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;
+  font-size:.88rem;transition:.2s;min-height:44px;touch-action:manipulation}
+.btn-reset:hover{background:#f39c12;transform:translateY(-2px)}
+
+/* QUIZ */
+.quiz-wrap{text-align:center}
+.quiz-wrap h3{color:#fff;font-family:'Baloo 2',cursive;font-size:1.4rem;margin-bottom:6px}
+.quiz-progress{background:rgba(255,255,255,.15);border-radius:20px;height:7px;margin:12px auto;max-width:400px;overflow:hidden}
+.quiz-progress-bar{height:100%;background:var(--yellow);border-radius:20px;transition:.4s}
+.question-card{background:rgba(255,255,255,.1);border-radius:16px;padding:20px;margin:14px auto;max-width:560px}
+.question-card p{color:#fff;font-size:1rem;font-weight:700;margin-bottom:16px}
+.options{display:flex;flex-direction:column;gap:8px}
+.option-btn{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.22);color:#fff;
+  padding:11px 16px;border-radius:12px;cursor:pointer;font-size:.88rem;font-weight:600;
+  text-align:left;transition:.2s;font-family:'Nunito',sans-serif;min-height:44px;touch-action:manipulation}
+.option-btn:hover:not(:disabled){background:rgba(255,255,255,.22)}
+.option-btn.correct{background:rgba(46,204,113,.35);border-color:#2ECC71;color:#7dffba}
+.option-btn.wrong{background:rgba(231,76,60,.35);border-color:#E74C3C;color:#ff9f9f}
+.quiz-score-panel{color:#fff;padding:16px}
+.quiz-score-panel h3{font-family:'Baloo 2',cursive;font-size:1.7rem;color:var(--yellow)}
+.medals{display:flex;gap:8px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+.medal{background:rgba(255,255,255,.1);padding:6px 14px;border-radius:14px;color:#fff;font-size:.8rem;font-weight:700}
+
+/* SPEED */
+.speed-wrap{text-align:center}
+.speed-wrap h3{color:#fff;font-family:'Baloo 2',cursive;font-size:1.4rem;margin-bottom:6px}
+.timer-display{font-size:2.6rem;font-family:'Baloo 2',cursive;color:var(--yellow);margin:10px 0}
+.timer-display.danger{color:#E74C3C;animation:pulse .5s infinite}
+.speed-item{background:rgba(255,255,255,.1);border-radius:14px;padding:16px;margin-bottom:12px}
+.speed-item p{color:#fff;font-size:1.1rem;font-weight:700;margin-bottom:12px}
+.speed-bins{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.speed-bin{padding:10px 16px;border-radius:12px;border:2px solid;cursor:pointer;font-weight:800;
+  font-size:.8rem;transition:.2s;font-family:'Nunito',sans-serif;min-height:44px;touch-action:manipulation}
+.speed-bin:hover{transform:scale(1.07)}
+.s-azul{border-color:#3498DB;color:#74c8ff;background:rgba(52,152,219,.2)}
+.s-verde{border-color:#2ECC71;color:#7dffba;background:rgba(46,204,113,.2)}
+.s-amarelo{border-color:#F1C40F;color:#ffe94d;background:rgba(241,196,15,.2)}
+.s-vermelho{border-color:#E74C3C;color:#ff9f9f;background:rgba(231,76,60,.2)}
+.s-marrom{border-color:#A0522D;color:#d4a57a;background:rgba(160,82,45,.2)}
+
+/* MEMÓRIA */
+.mem-wrap h3{color:#fff;font-family:'Baloo 2',cursive;font-size:1.4rem;text-align:center;margin-bottom:6px}
+.mem-grid{display:grid;gap:10px;justify-content:center;margin:16px auto;max-width:700px}
+.mem-card{width:120px;height:130px;border-radius:14px;cursor:pointer;user-select:none;
+  perspective:700px;position:relative;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.mem-card-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;
+  transition:transform .4s cubic-bezier(.4,0,.2,1)}
+.mem-card.flipped .mem-card-inner,.mem-card.matched .mem-card-inner{transform:rotateY(180deg)}
+.mem-face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.mem-back-face{background:linear-gradient(135deg,rgba(46,204,113,.3),rgba(46,204,113,.1));
+  border:2px solid rgba(255,255,255,.3);font-size:2.4rem}
+.mem-front-face{transform:rotateY(180deg);border:3px solid rgba(255,255,255,.35);background:rgba(20,20,30,.85)}
+.mem-card.matched .mem-front-face{border-color:#2ECC71;box-shadow:0 0 16px rgba(46,204,113,.7)}
+.mem-item-emoji{font-size:2.6rem}
+.mem-item-label{font-size:.62rem;font-weight:800;color:rgba(255,255,255,.75);text-align:center;padding:0 4px;line-height:1.2}
+.mem-bin-svg{display:flex;flex-direction:column;align-items:center;gap:2px}
+.mem-bin-svg svg{filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
+.mem-bin-name{font-size:.65rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;margin-top:2px}
+
+/* VF */
+.vf-wrap{text-align:center}
+.vf-wrap h3{color:#fff;font-family:'Baloo 2',cursive;font-size:1.4rem;margin-bottom:6px}
+.vf-card{background:rgba(255,255,255,.1);border-radius:16px;padding:22px;margin:14px auto;max-width:560px}
+.vf-card p{color:#fff;font-size:1.05rem;font-weight:700;margin-bottom:18px;line-height:1.5}
+.vf-btns{display:flex;gap:12px;justify-content:center}
+.vf-btn{padding:12px 28px;border-radius:14px;border:none;font-size:1rem;font-weight:800;
+  cursor:pointer;transition:.2s;font-family:'Nunito',sans-serif;min-height:48px;touch-action:manipulation}
+.vf-btn:hover{transform:scale(1.06)}
+.vf-v{background:#2ECC71;color:#fff}.vf-f{background:#E74C3C;color:#fff}
+.vf-btn.correct{box-shadow:0 0 0 4px #7dffba}
+.vf-btn.wrong{box-shadow:0 0 0 4px #ff9f9f;opacity:.5}
+
+/* MISSAO DIÁRIA */
+.missao-wrap{text-align:center}
+.missao-wrap h3{color:#fff;font-family:'Baloo 2',cursive;font-size:1.4rem;margin-bottom:6px}
+.missao-card{background:rgba(255,255,255,.1);border-radius:16px;padding:20px;margin:14px auto;max-width:560px}
+.missao-card h4{color:var(--yellow);font-size:1.05rem;margin-bottom:8px}
+.missao-card>p{color:rgba(255,255,255,.85);line-height:1.6;margin-bottom:14px;font-size:.9rem}
+.missao-day-badge{background:rgba(241,196,15,.15);border:1px solid rgba(241,196,15,.4);
+  border-radius:12px;padding:8px 16px;margin-bottom:14px;display:inline-block}
+.missao-day-badge span{color:var(--yellow);font-weight:800;font-size:.85rem}
+.missao-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.missao-item{background:rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;
+  display:flex;align-items:center;gap:10px;transition:.2s;border:2px solid transparent;min-height:52px}
+.missao-item.clickable{cursor:pointer}
+.missao-item.clickable:hover{border-color:rgba(255,255,255,.2)}
+.missao-item.done{background:rgba(46,204,113,.2);border-color:#2ECC71}
+.missao-item.locked{opacity:.5;cursor:not-allowed}
+.missao-item .mi-icon{font-size:1.4rem;flex-shrink:0}
+.missao-item .mi-text{color:#fff;font-weight:600;font-size:.85rem;text-align:left;flex:1}
+.missao-item .mi-pts{color:var(--yellow);font-weight:800;font-size:.82rem;flex-shrink:0}
+.missao-progress{background:rgba(255,255,255,.15);border-radius:20px;height:10px;margin:8px 0;overflow:hidden}
+.missao-progress-bar{height:100%;background:linear-gradient(90deg,var(--green),#27ae60);border-radius:20px;transition:.5s}
+.missao-cooldown{color:rgba(255,255,255,.6);font-size:.8rem;margin-top:8px}
+.missao-verify-btn{padding:8px 20px;border-radius:14px;border:none;font-size:.85rem;font-weight:800;
+  cursor:pointer;font-family:'Nunito',sans-serif;min-height:40px;touch-action:manipulation;
+  background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.3);transition:.2s;margin-top:4px}
+.missao-verify-btn:hover{background:rgba(255,255,255,.25)}
+
+/* RECOMPENSAS */
+#recompensas{background:#fff}
+.rewards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;max-width:900px;margin:0 auto}
+.reward-card{border-radius:18px;padding:22px;text-align:center;background:linear-gradient(135deg,#F0FFF4,#E8F5E9);border:2px solid #c3e6c3;transition:.3s}
+.reward-card:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.reward-card .badge{font-size:2.6rem;margin-bottom:10px}
+.reward-card h3{font-family:'Baloo 2',cursive;font-size:1.05rem;margin-bottom:5px}
+.reward-card p{font-size:.8rem;color:#555}
+.level-badge{display:inline-block;padding:4px 12px;border-radius:18px;font-size:.7rem;font-weight:800;margin-top:7px}
+.lvl1{background:#c3e6c3;color:#155724}.lvl2{background:#bee3f8;color:#004085}.lvl3{background:#ffd700;color:#5a3e00}
+
+/* DICAS */
+#dicas{background:linear-gradient(135deg,#F0FFF4,#E8F5E9)}
+.dicas-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;max-width:1000px;margin:0 auto}
+.dica-card{background:#fff;border-radius:16px;padding:20px;box-shadow:var(--shadow);border-top:4px solid var(--green);transition:.3s}
+.dica-card:hover{transform:translateY(-4px)}
+.dica-card .dica-icon{font-size:1.8rem;margin-bottom:8px}
+.dica-card h4{font-weight:800;margin-bottom:6px;font-size:.92rem}
+.dica-card p{font-size:.83rem;color:#555;line-height:1.6}
+
+/* COLETA */
+#coleta{background:#fff}
+.coleta-wrap{max-width:900px;margin:0 auto}
+.coleta-intro{text-align:center;background:linear-gradient(135deg,var(--green),#27ae60);border-radius:18px;padding:26px;color:#fff;margin-bottom:22px}
+.coleta-intro h3{font-family:'Baloo 2',cursive;font-size:1.4rem;margin-bottom:8px}
+.coleta-intro p{font-size:.9rem;line-height:1.6}
+.coleta-tipos{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.coleta-tipo{border-radius:14px;padding:16px;text-align:center;border:2px solid;transition:.3s}
+.coleta-tipo:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.coleta-tipo .icon{font-size:1.7rem;margin-bottom:7px}
+.coleta-tipo h4{font-weight:800;margin-bottom:4px;font-size:.88rem}
+.coleta-tipo p{font-size:.76rem;color:#666}
+.ct-verde{border-color:var(--green);background:#f0fff4}
+.ct-azul{border-color:var(--blue);background:#eff8ff}
+.ct-amarelo{border-color:var(--yellow);background:#fffde7}
+
+/* CERTIFICADO */
+#certificado{background:linear-gradient(135deg,#0A3D1A,#1A6B35);padding:64px 16px;text-align:center}
+.cert-container{max-width:700px;margin:0 auto}
+.cert-locked{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2);border-radius:20px;padding:30px}
+.cert-locked h3{font-family:'Baloo 2',cursive;color:#fff;font-size:1.6rem;margin-bottom:10px}
+.cert-locked p{color:rgba(255,255,255,.75);margin-bottom:20px;line-height:1.6}
+.cert-progress-wrap{background:rgba(0,0,0,.2);border-radius:20px;height:14px;margin:16px auto;max-width:400px;overflow:hidden}
+.cert-progress-bar{height:100%;background:linear-gradient(90deg,var(--yellow),#f39c12);border-radius:20px;transition:.6s}
+.cert-pts-label{color:var(--yellow);font-weight:800;font-size:1.1rem;margin-bottom:16px}
+.cert-unlocked{background:rgba(255,255,255,.1);border:2px solid var(--yellow);border-radius:20px;padding:30px}
+.cert-unlocked h3{font-family:'Baloo 2',cursive;color:var(--yellow);font-size:1.6rem;margin-bottom:10px}
+.cert-unlocked p{color:rgba(255,255,255,.85);margin-bottom:20px}
+.btn-cert{background:linear-gradient(135deg,var(--yellow),#f39c12);color:var(--dark);padding:14px 28px;
+  border-radius:30px;border:none;font-weight:800;font-size:1rem;cursor:pointer;font-family:'Nunito',sans-serif;
+  display:inline-flex;align-items:center;gap:8px;transition:.2s;min-height:48px;touch-action:manipulation}
+.btn-cert:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(241,196,15,.5)}
+canvas#certCanvas{display:none}
+
+/* FINAL */
+#final{background:linear-gradient(135deg,#0A3D1A,#1A6B35,#27AE60);text-align:center;padding:80px 16px;position:relative;overflow:hidden}
+#final h2{font-family:'Baloo 2',cursive;font-size:clamp(1.6rem,5vw,3rem);color:#fff;margin-bottom:14px}
+#final h2 span{color:var(--yellow)}
+#final>p{color:rgba(255,255,255,.8);font-size:1rem;max-width:480px;margin:0 auto 28px}
+.final-icons{display:flex;gap:16px;justify-content:center;font-size:2rem;margin-bottom:24px}
+
+/* EQUIPE */
+#equipe{background:#fff;padding:64px 16px}
+.equipe-header{text-align:center;margin-bottom:44px}
+.equipe-header h2{font-family:'Baloo 2',cursive;font-size:clamp(1.6rem,4vw,2.7rem);color:var(--dark);margin-bottom:10px}
+.equipe-header p{color:#555;font-size:.95rem;max-width:560px;margin:0 auto}
+.equipe-escola{text-align:center;margin-bottom:32px}
+.equipe-escola-badge{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#F0FFF4,#E8F5E9);
+  border:2px solid var(--green);border-radius:20px;padding:12px 24px}
+.equipe-escola-badge .escola-icon{font-size:1.6rem}
+.equipe-escola-badge .escola-info{text-align:left}
+.equipe-escola-badge .escola-nome{font-weight:800;font-size:.95rem;color:var(--dark)}
+.equipe-escola-badge .escola-desc{font-size:.78rem;color:#555}
+.equipe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;max-width:1200px;margin:0 auto}
+.membro-card{background:linear-gradient(135deg,#F0FFF4,#E8F5E9);border-radius:22px;padding:26px;
+  border:2px solid #c8efc8;box-shadow:var(--shadow);transition:.35s;position:relative;overflow:hidden;cursor:pointer}
+.membro-card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;
+  background:linear-gradient(90deg,var(--green),#27AE60)}
+.membro-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(46,204,113,.25);border-color:var(--green)}
+
+/* Ripple verde ao hover */
+.membro-card::after{
+  content:'';position:absolute;inset:0;border-radius:22px;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(46,204,113,.18) 0%,transparent 65%);
+  opacity:0;transition:opacity .3s;pointer-events:none;z-index:0}
+.membro-card:hover::after{opacity:1}
+
+/* Tooltip flutuante */
+.membro-tooltip{
+  position:absolute;inset:0;border-radius:22px;
+  background:linear-gradient(160deg,rgba(10,61,26,.93),rgba(27,110,53,.93));
+  color:#fff;padding:22px;display:flex;flex-direction:column;justify-content:center;
+  opacity:0;transform:translateY(12px) scale(.98);
+  transition:opacity .3s ease,transform .3s ease;
+  pointer-events:none;z-index:10;border:2px solid rgba(46,204,113,.5);
+  border-radius:22px;box-shadow:0 0 30px rgba(46,204,113,.3) inset}
+.membro-card:hover .membro-tooltip{opacity:1;transform:translateY(0) scale(1)}
+.membro-tooltip-title{font-family:'Baloo 2',cursive;font-size:1.05rem;color:#7dffba;margin-bottom:6px;line-height:1.3}
+.membro-tooltip-role{display:inline-block;background:rgba(46,204,113,.3);border:1px solid rgba(46,204,113,.6);
+  color:#7dffba;padding:2px 10px;border-radius:10px;font-size:.68rem;font-weight:800;letter-spacing:.5px;
+  text-transform:uppercase;margin-bottom:10px}
+.membro-tooltip-text{font-size:.82rem;line-height:1.65;color:rgba(255,255,255,.88)}
+.membro-tooltip-leaf{font-size:1.2rem;margin-top:12px;opacity:.7}
+
+.membro-avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--green),#27AE60);
+  display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin-bottom:14px;
+  box-shadow:0 4px 16px rgba(46,204,113,.3);position:relative;z-index:1}
+.membro-nome{font-family:'Baloo 2',cursive;font-size:1.05rem;color:var(--dark);margin-bottom:4px;line-height:1.3;position:relative;z-index:1}
+.membro-cargo{display:inline-block;background:var(--green);color:#fff;padding:3px 12px;border-radius:12px;
+  font-size:.7rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;margin-bottom:12px;position:relative;z-index:1}
+.membro-ano{font-size:.78rem;color:#666;margin-bottom:10px;font-weight:600;position:relative;z-index:1}
+.membro-desc{font-size:.83rem;color:#444;line-height:1.7;position:relative;z-index:1}
+.membro-hover-hint{font-size:.7rem;color:#888;margin-top:12px;display:flex;align-items:center;gap:4px;position:relative;z-index:1}
+
+.equipe-footer{text-align:center;margin-top:36px;padding-top:28px;border-top:2px solid #e0ffe0}
+.equipe-footer p{color:#777;font-size:.85rem;line-height:1.8}
+.equipe-footer strong{color:var(--dark)}
+@media(max-width:600px){.equipe-grid{grid-template-columns:1fr}}
+@media(hover:none){.membro-card:active .membro-tooltip{opacity:1;transform:translateY(0) scale(1)}}
+
+
+/* SCORE DISPLAY */
+#score-display{position:fixed;bottom:calc(20px + var(--safe-bottom));right:16px;
+  background:linear-gradient(135deg,var(--dark),#0d3a1a);
+  border:2px solid var(--green);border-radius:16px;padding:12px 16px;color:#fff;
+  z-index:998;min-width:135px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+#score-display h4{font-size:.65rem;color:rgba(255,255,255,.5);margin-bottom:2px;letter-spacing:1px;text-transform:uppercase}
+#score-display .points{font-family:'Baloo 2',cursive;font-size:1.6rem;color:var(--yellow)}
+#score-display .cur-medal{font-size:.82rem;margin-top:3px}
+#score-display .cur-diff{font-size:.68rem;margin-top:4px;padding:3px 10px;border-radius:12px;font-weight:700}
+.cur-diff.facil{background:rgba(46,204,113,.2);color:#7dffba}
+.cur-diff.medio{background:rgba(241,196,15,.2);color:#ffe94d}
+.cur-diff.dificil{background:rgba(231,76,60,.2);color:#ff9f9f}
+#score-display .save-indicator{font-size:.6rem;color:rgba(255,255,255,.35);margin-top:4px}
+
+/* TOAST */
+.toast{position:fixed;top:calc(76px + var(--safe-top));right:16px;background:#fff;border-radius:14px;
+  padding:12px 16px;box-shadow:0 8px 32px rgba(0,0,0,.2);z-index:1001;font-weight:700;
+  display:flex;align-items:center;gap:8px;transform:translateX(120%);transition:.35s;
+  max-width:260px;border-left:4px solid var(--green);font-size:.85rem}
+.toast.show{transform:translateX(0)}
+
+/* VERIFICAÇÃO MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:2000;
+  align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:20px;padding:28px;max-width:440px;width:100%;text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.modal-box h3{font-family:'Baloo 2',cursive;font-size:1.5rem;color:var(--dark);margin-bottom:10px}
+.modal-box p{color:#555;font-size:.9rem;line-height:1.6;margin-bottom:18px}
+.modal-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.modal-btn{padding:11px 22px;border-radius:16px;border:none;font-weight:800;font-size:.9rem;
+  cursor:pointer;font-family:'Nunito',sans-serif;min-height:44px;touch-action:manipulation;transition:.2s}
+.modal-btn-ok{background:var(--green);color:#fff}
+.modal-btn-ok:hover{background:#27ae60;transform:translateY(-2px)}
+.modal-btn-cancel{background:#f0f0f0;color:var(--dark)}
+.modal-btn-cancel:hover{background:#e0e0e0}
+.captcha-area{background:#f7f7f7;border-radius:12px;padding:16px;margin:12px 0;
+  border:2px solid #ddd;font-size:1.1rem;font-weight:800;letter-spacing:4px;color:var(--dark)}
+.captcha-input{width:100%;padding:10px;border-radius:10px;border:2px solid #ddd;
+  font-size:1rem;font-family:'Nunito',sans-serif;text-align:center;margin-top:8px}
+.captcha-input:focus{outline:none;border-color:var(--green)}
+
+/* MOBILE */
+@media(max-width:900px){
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .jogo-area{padding:16px 10px}
+  .bin{width:68px;min-height:68px;font-size:.65rem}
+  .bin .bin-icon{font-size:1.3rem}
+  .mem-card{width:85px;height:95px}
+  .mem-back-face{font-size:1.8rem}
+  .mem-item-emoji{font-size:1.9rem}
+  .mem-item-label{font-size:.55rem}
+  .cores-grid{grid-template-columns:repeat(2,1fr)}
+  .hero-btns .btn{font-size:.82rem;padding:11px 16px}
+  #score-display{right:10px;min-width:110px;padding:10px 12px}
+  #score-display .points{font-size:1.3rem}
+  .tab-btn{font-size:.72rem;padding:8px 10px}
+  .rewards-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:400px){
+  .mem-card{width:75px;height:85px}
+  .cores-grid{grid-template-columns:repeat(2,1fr)}
+  .bins-area{gap:5px}
+  .bin{width:60px;min-height:60px}
+}
+
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.pulse{animation:pulse 2s infinite}
+</style>
+</head>
+<body>
+
+<!-- MODAL VERIFICAÇÃO -->
+<div class="modal-overlay" id="verifyModal">
+  <div class="modal-box">
+    <h3 id="modal-title">✅ Confirmar missão</h3>
+    <p id="modal-desc">Para evitar trapaças, confirme que você realmente completou esta missão.</p>
+    <div class="captcha-area" id="captcha-display">----</div>
+    <input class="captcha-input" id="captcha-input" placeholder="Digite o código acima" maxlength="6" autocomplete="off">
+    <div class="modal-btns" style="margin-top:14px">
+      <button class="modal-btn modal-btn-cancel" onclick="closeVerifyModal()">Cancelar</button>
+      <button class="modal-btn modal-btn-ok" onclick="confirmMissao()">✅ Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- OVERLAY -->
+<div class="menu-overlay" id="menuOverlay" onclick="closeMobileMenu()"></div>
+
+<!-- DRAWER -->
+<div class="mobile-drawer" id="mobileMenu">
+
+  <!-- Header -->
+  <div class="drawer-header">
+    <div class="d-logo">
+      <div class="d-logo-pill">
+        <div class="d-logo-icon">🌱</div>
+        <div>
+          <div class="d-logo-name">EcoHelp</div>
+          <div class="d-logo-tag">Reciclagem · 2026</div>
+        </div>
+      </div>
+    </div>
+    <button class="d-close" onclick="closeMobileMenu()" aria-label="Fechar">✕</button>
+  </div>
+
+  <!-- Status -->
+  <div class="d-status">
+    <div class="d-status-dot"></div>
+    <div class="d-status-info">
+      <div class="d-status-line1">Plataforma Ativa</div>
+      <div class="d-status-line2">Projeto Descarte Consciente</div>
+    </div>
+    <div class="d-status-year">2026</div>
+  </div>
+
+  <!-- Nav -->
+  <nav class="drawer-nav" role="navigation" aria-label="Menu principal">
+
+    <div class="d-section">Principal</div>
+
+    <a href="#home" class="d-item d-active" onclick="closeMobileMenu()">
+      <div class="d-icon d-ic-green">🏠</div>
+      <div class="d-info"><div class="d-name">Início</div><div class="d-desc">Página principal</div></div>
+      <span class="d-arr">›</span>
+    </a>
+    <a href="#cores" class="d-item" onclick="closeMobileMenu()">
+      <div class="d-icon d-ic-blue">🎨</div>
+      <div class="d-info"><div class="d-name">Cores</div><div class="d-desc">Lixeiras e categorias</div></div>
+      <span class="d-arr">›</span>
+    </a>
+    <a href="#sobre" class="d-item" onclick="closeMobileMenu()">
+      <div class="d-icon d-ic-teal">🌎</div>
+      <div class="d-info"><div class="d-name">Sobre</div><div class="d-desc">Nossa missão</div></div>
+      <span class="d-arr">›</span>
+    </a>
+
+    <div class="d-section">Aprender &amp; Jogar</div>
+
+    <a href="#jogos" class="d-item" onclick="closeMobileMenu()">
+      <div class="d-icon d-ic-violet">🎮</div>
+      <div class="d-info"><div class="d-name">Jogos</div><div class="d-desc">Mini-games interativos</div></div>
+      <span class="d-arr">›</span>
+    </a>
+    <a href="#recompensas" class="d-item" onclick="closeMobileMenu()">
+      <div class="d-icon d-ic-gold">🏅</div>
+      <div class="d-info"><div class="d-name">Recompensas</div><div class="d-desc">Conquistas e medalhas</div></div>
+      <span class="d-arr">›</span>
+    </a>
+    <a href="#dicas" class="d-item" onclick="closeMobileMenu()">
+      <div class="d-icon d-ic-sky">💡</div>
+      <div class="d-info"><div class="d-name">Dicas</div><div class="d-desc">Como reciclar bem</div></div>
+      <span class="d-arr">›</span>
+    </a>
+
+    <div class="d-section">Ação &amp; Conquistas</div>
+
+    <a href="#coleta" class="d-item" onclick="closeMobileMenu()">
+      <div class="d-icon d-ic-red">📍</div>
+      <div class="d-info"><div class="d-name">Coleta</div><div class="d-desc">Pontos de descarte</div></div>
+      <span class="d-arr">›</span>
+    </a>
+    <a href="#certificado" class="d-item" onclick="closeMobileMenu()">
+      <div class="d-icon d-ic-navy">🎓</div>
+      <div class="d-info"><div class="d-name">Certificado</div><div class="d-desc">Baixe seu diploma</div></div>
+      <span class="d-arr">›</span>
+    </a>
+    <a href="#equipe" class="d-item" onclick="closeMobileMenu()">
+      <div class="d-icon d-ic-lime">👥</div>
+      <div class="d-info"><div class="d-name">Equipe</div><div class="d-desc">Quem fez o EcoHelp</div></div>
+      <span class="d-arr">›</span>
+    </a>
+
+  </nav>
+
+  <!-- Footer -->
+  <div class="drawer-footer">
+    <div class="d-footer-row">
+      <div class="d-footer-icon">♻️</div>
+      <div class="d-footer-info">
+        <div class="d-footer-name">Projeto Descarte Consciente</div>
+        <div class="d-footer-school">CETI Ministro Petrônio Portela</div>
+      </div>
+      <div class="d-footer-badge">2026</div>
+    </div>
+  </div>
+
+</div>
+
+<nav id="mainNav">
+  <!-- Logo -->
+  <a class="nav-logo" href="#home">
+    <div class="nav-logo-icon">🌱</div>
+    <div class="nav-logo-text">
+      <b>EcoHelp</b>
+      <small>Reciclagem Inteligente</small>
+    </div>
+  </a>
+
+  <!-- Desktop links -->
+  <div class="nav-links">
+    <a href="#home">Início</a>
+    <a href="#cores">Cores</a>
+    <a href="#sobre">Sobre</a>
+    <a href="#jogos">🎮 Jogos</a>
+    <a href="#recompensas">Recompensas</a>
+    <a href="#dicas">Dicas</a>
+    <a href="#coleta">Coleta</a>
+    <a href="#certificado">🎓 Certificado</a>
+    <a href="#equipe" class="nav-cta">👥 Equipe</a>
+  </div>
+
+  <!-- Hamburger (mobile) -->
+  <button class="hamburger" id="hamburger" onclick="openMobileMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<section id="home">
+  <div class="c c1"></div><div class="c c2"></div><div class="c c3"></div>
+  <div class="hero-badge">🌍 PLATAFORMA EDUCATIVA</div>
+  <h1>Transformando lixo<br>em <span>consciência</span> 🌿</h1>
+  <p>Aprenda a reciclar de forma divertida, ajude o planeta e ganhe recompensas enquanto cuida do meio ambiente!</p>
+  <div class="hero-btns">
+    <a href="#cores" class="btn btn-primary">📚 Aprender a reciclar</a>
+    <a href="#jogos" class="btn btn-secondary">🎮 Jogar agora</a>
+    <a href="#identificador" class="btn btn-secondary">🔍 Tipo de lixo</a>
+  </div>
+  <div class="scroll-down">⬇ Role para descobrir mais</div>
+</section>
+
+<section id="cores">
+  <div class="section-header">
+    <span class="tag">♻ COLETA SELETIVA</span>
+    <h2>Cores das lixeiras</h2>
+    <p>Cada cor representa um tipo de material. Aprenda a diferenciar e recicle corretamente!</p>
+  </div>
+  <div class="cores-grid">
+    <div class="cor-card cor-azul"><div class="icon">📄</div><h3>🔵 Azul</h3><p>Papel e Papelão<br><small>Jornais, revistas, caixas</small></p></div>
+    <div class="cor-card cor-verde"><div class="icon">🍾</div><h3>🟢 Verde</h3><p>Vidro<br><small>Garrafas, potes, frascos</small></p></div>
+    <div class="cor-card cor-amarelo"><div class="icon">🥫</div><h3>🟡 Amarelo</h3><p>Metal<br><small>Latas de alumínio e aço</small></p></div>
+    <div class="cor-card cor-vermelho"><div class="icon">🧴</div><h3>🔴 Vermelho</h3><p>Plástico<br><small>Garrafas PET, embalagens</small></p></div>
+    <div class="cor-card cor-marrom"><div class="icon">🍂</div><h3>🟤 Marrom</h3><p>Orgânico<br><small>Restos de alimentos, cascas</small></p></div>
+    <div class="cor-card cor-preto"><div class="icon">⚠️</div><h3>⚫ Preto/Laranja</h3><p>Perigoso<br><small>Pilhas, baterias, químicos</small></p></div>
+  </div>
+</section>
+
+<section id="sobre">
+  <div class="section-header">
+    <span class="tag">🌎 SOBRE NÓS</span>
+    <h2>Por que criamos o EcoHelp?</h2>
+    <p>O EcoHelp nasceu do desejo de transformar a educação ambiental em algo acessível, divertido e eficaz para todos.</p>
+  </div>
+  <div class="sobre-grid">
+    <div class="sobre-card"><div class="icon">🗑️</div><h3>Reduzir o descarte incorreto</h3><p>Milhares de toneladas de lixo reciclável são descartadas incorretamente. Queremos mudar isso com educação.</p></div>
+    <div class="sobre-card"><div class="icon">🏫</div><h3>Ajudar escolas e comunidades</h3><p>Ferramentas práticas para professores, famílias e comunidades aprenderem juntos de forma colaborativa.</p></div>
+    <div class="sobre-card"><div class="icon">🎮</div><h3>Ensinar de forma divertida</h3><p>Mini-jogos, quizzes e desafios que tornam o aprendizado sobre reciclagem uma experiência prazerosa.</p></div>
+    <div class="sobre-card"><div class="icon">🚚</div><h3>Facilitar a coleta seletiva</h3><p>Mapa de pontos de coleta, identificador de lixo e dicas para facilitar o dia a dia de todos.</p></div>
+  </div>
+</section>
+
+<section id="identificador">
+  <div class="section-header">
+    <span class="tag">🔍 IDENTIFICADOR</span>
+    <h2>Qual lixeira usar?</h2>
+    <p>Confira exemplos de itens e saiba exatamente onde descartá-los!</p>
+  </div>
+  <div class="id-grid">
+    <div class="id-card"><div class="emoji">🥤</div><h4>Garrafa PET</h4><span class="tag-rec rec">✔ Reciclável</span><div class="color-bag" style="background:#E74C3C"></div><p>🔴 Vermelha — Plástico</p></div>
+    <div class="id-card"><div class="emoji">📰</div><h4>Jornal / Papel</h4><span class="tag-rec rec">✔ Reciclável</span><div class="color-bag" style="background:#3498DB"></div><p>🔵 Azul — Papel</p></div>
+    <div class="id-card"><div class="emoji">🍾</div><h4>Garrafa de Vidro</h4><span class="tag-rec rec">✔ Reciclável</span><div class="color-bag" style="background:#2ECC71"></div><p>🟢 Verde — Vidro</p></div>
+    <div class="id-card"><div class="emoji">🥫</div><h4>Lata de Alumínio</h4><span class="tag-rec rec">✔ Reciclável</span><div class="color-bag" style="background:#F1C40F"></div><p>🟡 Amarela — Metal</p></div>
+    <div class="id-card"><div class="emoji">🍌</div><h4>Casca de Banana</h4><span class="tag-rec nao-rec">🍂 Orgânico</span><div class="color-bag" style="background:#A0522D"></div><p>🟤 Marrom — Orgânico</p></div>
+    <div class="id-card"><div class="emoji">🔋</div><h4>Pilha / Bateria</h4><span class="tag-rec nao-rec">⚠️ Perigoso</span><div class="color-bag" style="background:#1a1a2e"></div><p>⚫ Descarte especial</p></div>
+    <div class="id-card"><div class="emoji">🧻</div><h4>Papel Higiênico</h4><span class="tag-rec nao-rec">❌ Não reciclável</span><div class="color-bag" style="background:#555"></div><p>⚫ Lixo comum</p></div>
+    <div class="id-card"><div class="emoji">📦</div><h4>Caixa de Papelão</h4><span class="tag-rec rec">✔ Reciclável</span><div class="color-bag" style="background:#3498DB"></div><p>🔵 Azul — Papel</p></div>
+  </div>
+</section>
+
+<!-- JOGOS -->
+<section id="jogos">
+  <div class="section-header">
+    <span class="tag" style="background:var(--yellow);color:var(--dark)">🎮 MINI-JOGOS</span>
+    <h2>6 jogos para aprender!</h2>
+    <p>Escolha o nível de dificuldade e jogue! Cada acerto vale pontos e medalhas.</p>
+  </div>
+  <div class="diff-selector">
+    <button class="diff-btn active" data-d="facil" onclick="setDiff('facil')">🟢 Fácil</button>
+    <button class="diff-btn" data-d="medio" onclick="setDiff('medio')">🟡 Médio</button>
+    <button class="diff-btn" data-d="dificil" onclick="setDiff('dificil')">🔴 Difícil</button>
+  </div>
+  <div class="diff-label facil" id="diff-desc">🟢 Fácil — Mais tempo, menos itens</div>
+  <div class="jogos-tabs">
+    <button class="tab-btn active" onclick="showGame(0)">🗑️ Separar</button>
+    <button class="tab-btn" onclick="showGame(1)">❓ Quiz</button>
+    <button class="tab-btn" onclick="showGame(2)">⚡ Tempo</button>
+    <button class="tab-btn" onclick="showGame(3)">🧠 Memória</button>
+    <button class="tab-btn" onclick="showGame(4)">✅ V/F</button>
+    <button class="tab-btn" onclick="showGame(5)">🏅 Missão</button>
+  </div>
+  <div class="jogo-area">
+    <!-- DRAG -->
+    <div class="jogo-panel active" id="jogo0">
+      <div class="drag-header"><h3>🗑️ Separe o Lixo!</h3><p>Arraste cada item para a lixeira correta</p></div>
+      <div class="stats-bar">
+        <div class="stat">⭐ <span id="drag-points">0</span> pts</div>
+        <div class="stat">✅ <span id="drag-acertos">0</span></div>
+        <div class="stat">❌ <span id="drag-erros">0</span></div>
+      </div>
+      <div class="items-area" id="items-area"></div>
+      <div class="bins-area">
+        <div class="bin bin-azul" data-accept="papel" ondragover="allowDrop(event)" ondrop="dropItem(event,this)"><div class="bin-icon">📄</div>🔵 Papel</div>
+        <div class="bin bin-verde" data-accept="vidro" ondragover="allowDrop(event)" ondrop="dropItem(event,this)"><div class="bin-icon">🍾</div>🟢 Vidro</div>
+        <div class="bin bin-amarelo" data-accept="metal" ondragover="allowDrop(event)" ondrop="dropItem(event,this)"><div class="bin-icon">🥫</div>🟡 Metal</div>
+        <div class="bin bin-vermelho" data-accept="plastico" ondragover="allowDrop(event)" ondrop="dropItem(event,this)"><div class="bin-icon">🧴</div>🔴 Plástico</div>
+        <div class="bin bin-marrom" data-accept="organico" ondragover="allowDrop(event)" ondrop="dropItem(event,this)"><div class="bin-icon">🍂</div>🟤 Orgânico</div>
+      </div>
+      <div class="feedback" id="drag-feedback"></div>
+      <button class="btn-reset" onclick="initDragGame()">🔄 Novo jogo</button>
+    </div>
+    <!-- QUIZ -->
+    <div class="jogo-panel" id="jogo1">
+      <div class="quiz-wrap">
+        <h3>❓ Quiz Ecológico</h3>
+        <div class="quiz-progress"><div class="quiz-progress-bar" id="qpbar"></div></div>
+        <div id="quiz-content"></div>
+      </div>
+    </div>
+    <!-- SPEED -->
+    <div class="jogo-panel" id="jogo2">
+      <div class="speed-wrap">
+        <h3>⚡ Contra o Tempo!</h3>
+        <p style="color:rgba(255,255,255,.7);margin-bottom:8px">Classifique o máximo de itens!</p>
+        <div class="timer-display" id="speed-timer">--</div>
+        <div class="stats-bar">
+          <div class="stat">🏆 <span id="speed-score">0</span> pts</div>
+          <div class="stat">🔥 <span id="speed-streak">0</span>x</div>
+          <div class="stat">✅ <span id="speed-acertos">0</span></div>
+        </div>
+        <div id="speed-item-area"></div>
+        <div style="text-align:center;margin-top:12px">
+          <button class="btn-reset" onclick="startSpeedGame()" id="speed-start-btn">▶ Iniciar Jogo</button>
+        </div>
+      </div>
+    </div>
+    <!-- MEMORIA -->
+    <div class="jogo-panel" id="jogo3">
+      <div class="mem-wrap">
+        <h3>🧠 Jogo da Memória</h3>
+        <p style="color:rgba(255,255,255,.7);text-align:center;margin-bottom:8px">Encontre os pares: item + lixeira!</p>
+        <div class="stats-bar">
+          <div class="stat">⭐ <span id="mem-pts">0</span> pts</div>
+          <div class="stat">🔄 <span id="mem-moves">0</span> jogadas</div>
+          <div class="stat">✅ <span id="mem-pairs">0</span> pares</div>
+        </div>
+        <div class="mem-grid" id="mem-grid"></div>
+        <button class="btn-reset" onclick="initMemory()">🔄 Novo jogo</button>
+      </div>
+    </div>
+    <!-- VF -->
+    <div class="jogo-panel" id="jogo4">
+      <div class="vf-wrap">
+        <h3>✅ Verdadeiro ou Falso?</h3>
+        <div class="quiz-progress"><div class="quiz-progress-bar" id="vfbar"></div></div>
+        <div class="stats-bar">
+          <div class="stat">⭐ <span id="vf-pts">0</span> pts</div>
+          <div class="stat">🔥 Seq.: <span id="vf-streak">0</span></div>
+        </div>
+        <div id="vf-content"></div>
+      </div>
+    </div>
+    <!-- MISSAO DIÁRIA -->
+    <div class="jogo-panel" id="jogo5">
+      <div class="missao-wrap">
+        <h3>🏅 Missão Sustentável</h3>
+        <p style="color:rgba(255,255,255,.7);margin-bottom:12px">5 desafios diários — renovam à meia-noite!</p>
+        <div id="missao-content"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECOMPENSAS -->
+<section id="recompensas">
+  <div class="section-header">
+    <span class="tag">🏅 RECOMPENSAS</span>
+    <h2>Seu progresso ecológico</h2>
+    <p>Jogue, acerte e suba de nível no mundo da reciclagem!</p>
+  </div>
+  <div class="rewards-grid">
+    <div class="reward-card"><div class="badge">🌱</div><h3>Iniciante Verde</h3><p>Primeiros passos</p><span class="level-badge lvl1">0–100 pts</span></div>
+    <div class="reward-card"><div class="badge">♻️</div><h3>Guardião</h3><p>Já separou bastante!</p><span class="level-badge lvl2">100–300 pts</span></div>
+    <div class="reward-card"><div class="badge">🌎</div><h3>Mestre Sustentável</h3><p>Referência ambiental</p><span class="level-badge lvl3">300–600 pts</span></div>
+    <div class="reward-card"><div class="badge">🦸</div><h3>Super Eco-Herói</h3><p>Elite da reciclagem!</p><span class="level-badge lvl3">600+ pts</span></div>
+    <div class="reward-card"><div class="badge">🥇</div><h3>Medalha de Ouro</h3><p>Quiz perfeito!</p><span class="level-badge lvl3">Quiz 100%</span></div>
+    <div class="reward-card"><div class="badge">⚡</div><h3>Raio Verde</h3><p>Especialista no tempo</p><span class="level-badge lvl2">+150 pts speed</span></div>
+    <div class="reward-card"><div class="badge">🧠</div><h3>Memória Ecológica</h3><p>Memória perfeita!</p><span class="level-badge lvl2">Jogo Memória</span></div>
+    <div class="reward-card"><div class="badge">🎓</div><h3>Certificado Digital</h3><p>Conquiste 500+ pts!</p><span class="level-badge lvl3">500+ pts</span></div>
+  </div>
+</section>
+
+<!-- DICAS -->
+<section id="dicas">
+  <div class="section-header">
+    <span class="tag">💡 DICAS</span>
+    <h2>Dicas ambientais</h2>
+    <p>Pequenas mudanças que fazem uma enorme diferença!</p>
+  </div>
+  <div class="dicas-grid">
+    <div class="dica-card"><div class="dica-icon">💧</div><h4>Economize água</h4><p>Feche a torneira enquanto escova os dentes. Economize até 12 litros por minuto!</p></div>
+    <div class="dica-card"><div class="dica-icon">🛍️</div><h4>Sacolas reutilizáveis</h4><p>Troque sacolas plásticas por ecobags. Uma sacola leva 400 anos para se decompor.</p></div>
+    <div class="dica-card"><div class="dica-icon">🔋</div><h4>Descarte de eletrônicos</h4><p>Pilhas e baterias têm metais pesados. Leve a pontos de coleta especializados.</p></div>
+    <div class="dica-card"><div class="dica-icon">🌱</div><h4>Faça compostagem</h4><p>Restos de alimentos viram adubo! Reduz o lixo orgânico em até 40%.</p></div>
+    <div class="dica-card"><div class="dica-icon">💡</div><h4>Apague as luzes</h4><p>Aparelhos em standby consomem até 10% da energia mesmo desligados.</p></div>
+    <div class="dica-card"><div class="dica-icon">🚲</div><h4>Transporte sustentável</h4><p>Bicicleta, caminhada ou transporte público reduzem emissões de carbono.</p></div>
+  </div>
+</section>
+
+<!-- COLETA -->
+<section id="coleta">
+  <div class="section-header">
+    <span class="tag">📍 COLETA</span>
+    <h2>Pontos de coleta</h2>
+    <p>Encontre onde descartar seus resíduos corretamente!</p>
+  </div>
+  <div class="coleta-wrap">
+    <div class="coleta-intro">
+      <h3>📍 Como encontrar pontos de coleta?</h3>
+      <p>Entre em contato com a prefeitura ou pesquise por "ecopontos" próximos. Supermercados, farmácias e escolas geralmente têm pontos de coleta!</p>
+      <a href="https://www.gov.br/mma" target="_blank" rel="noopener" class="btn btn-primary" style="margin-top:14px;display:inline-flex">🌐 Portal Meio Ambiente</a>
+    </div>
+    <div class="coleta-tipos">
+      <div class="coleta-tipo ct-verde"><div class="icon">♻️</div><h4>Ecopontos</h4><p>Locais municipais para descarte de grandes volumes</p></div>
+      <div class="coleta-tipo ct-azul"><div class="icon">🏢</div><h4>Cooperativas</h4><p>Cooperativas que recebem materiais diretamente</p></div>
+      <div class="coleta-tipo ct-amarelo"><div class="icon">🏪</div><h4>Pontos de entrega</h4><p>Supermercados e farmácias com coletores especializados</p></div>
+      <div class="coleta-tipo ct-verde"><div class="icon">🏫</div><h4>Escolas</h4><p>Programas de coleta para engajar alunos</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTIFICADO -->
+<section id="certificado">
+  <div class="cert-container">
+    <div class="section-header" style="margin-bottom:24px">
+      <span class="tag" style="background:var(--yellow);color:var(--dark)">🎓 CERTIFICADO</span>
+      <h2 style="color:#fff">Certificado de Eco-Herói</h2>
+      <p style="color:rgba(255,255,255,.75)">Alcance 500 pontos para desbloquear seu certificado oficial!</p>
+    </div>
+    <div id="cert-area"></div>
+    <canvas id="certCanvas" width="1200" height="848"></canvas>
+  </div>
+</section>
+
+<!-- EQUIPE -->
+<section id="equipe">
+  <div class="equipe-header section-header">
+    <span class="tag">👥 EQUIPE</span>
+    <h2>Quem criou o EcoHelp?</h2>
+    <p>Passe o mouse (ou toque) sobre cada card para conhecer melhor cada integrante do projeto Descarte Consciente.</p>
+  </div>
+
+  <div class="equipe-escola" style="margin-bottom:32px">
+    <div class="equipe-escola-badge">
+      <div class="escola-icon">🏫</div>
+      <div class="escola-info">
+        <div class="escola-nome">CETI Ministro Petrônio Portela</div>
+        <div class="escola-desc">Ensino Médio Técnico · Projeto Descarte Consciente · 2025</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="equipe-grid">
+
+    <!-- ISABELLY -->
+    <div class="membro-card" onmousemove="moveRipple(event,this)">
+      <div class="membro-tooltip">
+        <div class="membro-tooltip-title">🌸 Isabelly do Nascimento Costa</div>
+        <div class="membro-tooltip-role">Pesquisa &amp; Ideação</div>
+        <div class="membro-tooltip-text">Estudante do 3º ano do Ensino Médio Técnico em Análises Clínicas no CETI Ministro Petrônio Portela. Contribuiu para o desenvolvimento do projeto <strong>Descarte Consciente</strong> participando da criação da ideia, da pesquisa sobre reciclagem e da elaboração de propostas para conscientizar a população sobre o descarte correto dos resíduos. Sua participação foi importante para ajudar a estruturar o projeto e torná-lo mais acessível e educativo para a comunidade.</div>
+        <div class="membro-tooltip-leaf">🌿 ♻️ 💚</div>
+      </div>
+      <div class="membro-avatar">🌸</div>
+      <div class="membro-nome">Isabelly do Nascimento Costa</div>
+      <div class="membro-cargo">Pesquisa &amp; Ideação</div>
+      <div class="membro-ano">3º ano · Ensino Médio Técnico em Análises Clínicas</div>
+      <div class="membro-desc">Contribuiu para o desenvolvimento do projeto <strong>Descarte Consciente</strong> participando da criação da ideia, da pesquisa sobre reciclagem e da elaboração de propostas para conscientizar a população sobre o descarte correto dos resíduos.</div>
+      <div class="membro-hover-hint">🖱️ Passe o mouse para saber mais</div>
+    </div>
+
+    <!-- JOSE -->
+    <div class="membro-card" onmousemove="moveRipple(event,this)">
+      <div class="membro-tooltip">
+        <div class="membro-tooltip-title">🎨 José Guilherme de Souza Rocha</div>
+        <div class="membro-tooltip-role">Design Visual</div>
+        <div class="membro-tooltip-text">Estudante do 3º ano do Ensino Médio do CETI Ministro Petrônio Portela. Foi responsável pelo <strong>desenvolvimento visual</strong> do projeto, contribuindo para a criação da identidade visual, organização dos elementos gráficos e apresentação da proposta. Sua participação foi fundamental para tornar o projeto mais atrativo, organizado e de fácil compreensão para o público.</div>
+        <div class="membro-tooltip-leaf">🎨 🌿 💚</div>
+      </div>
+      <div class="membro-avatar">🎨</div>
+      <div class="membro-nome">José Guilherme de Souza Rocha</div>
+      <div class="membro-cargo">Design Visual</div>
+      <div class="membro-ano">3º ano · Ensino Médio</div>
+      <div class="membro-desc">Foi responsável pelo <strong>desenvolvimento visual</strong> do projeto, contribuindo para a criação da identidade visual, organização dos elementos gráficos e apresentação da proposta.</div>
+      <div class="membro-hover-hint">🖱️ Passe o mouse para saber mais</div>
+    </div>
+
+    <!-- DALYLLA -->
+    <div class="membro-card" onmousemove="moveRipple(event,this)">
+      <div class="membro-tooltip">
+        <div class="membro-tooltip-title">✏️ Dalylla de França Silva</div>
+        <div class="membro-tooltip-role">Design Visual</div>
+        <div class="membro-tooltip-text">Estudante do 3º ano do Ensino Médio do CETI Ministro Petrônio Portela. Junto com José Guilherme, foi responsável pelo <strong>desenvolvimento visual</strong> do projeto, contribuindo para a criação da identidade visual, organização dos elementos gráficos e apresentação da proposta. A participação de ambos foi fundamental para tornar o projeto mais atrativo, organizado e de fácil compreensão para o público.</div>
+        <div class="membro-tooltip-leaf">✏️ 🌿 💚</div>
+      </div>
+      <div class="membro-avatar">✏️</div>
+      <div class="membro-nome">Dalylla de França Silva</div>
+      <div class="membro-cargo">Design Visual</div>
+      <div class="membro-ano">3º ano · Ensino Médio</div>
+      <div class="membro-desc">Junto com José Guilherme, foi responsável pelo <strong>desenvolvimento visual</strong> do projeto, contribuindo para a criação da identidade visual e organização dos elementos gráficos.</div>
+      <div class="membro-hover-hint">🖱️ Passe o mouse para saber mais</div>
+    </div>
+
+    <!-- WENDELL -->
+    <div class="membro-card" onmousemove="moveRipple(event,this)">
+      <div class="membro-tooltip">
+        <div class="membro-tooltip-title">💻 Wendell Borges da Silva</div>
+        <div class="membro-tooltip-role">Desenvolvimento do Site</div>
+        <div class="membro-tooltip-text">Estudante do 3º ano do Ensino Médio do CETI Ministro Petrônio Portela. Foi responsável pelo <strong>desenvolvimento da parte do site</strong> do projeto, auxiliando na criação e organização da plataforma digital. Sua contribuição foi essencial para disponibilizar informações, recursos e ferramentas que apoiam a conscientização sobre reciclagem e descarte correto de resíduos.</div>
+        <div class="membro-tooltip-leaf">💻 🌿 💚</div>
+      </div>
+      <div class="membro-avatar">💻</div>
+      <div class="membro-nome">Wendell Borges da Silva</div>
+      <div class="membro-cargo">Desenvolvimento do Site</div>
+      <div class="membro-ano">3º ano · Ensino Médio</div>
+      <div class="membro-desc">Foi responsável pelo <strong>desenvolvimento da parte do site</strong> do projeto, auxiliando na criação e organização da plataforma digital. Sua contribuição foi essencial para disponibilizar informações e ferramentas sobre reciclagem.</div>
+      <div class="membro-hover-hint">🖱️ Passe o mouse para saber mais</div>
+    </div>
+
+  </div><!-- /equipe-grid -->
+
+  <div class="equipe-footer">
+    <p>
+      <strong>Projeto Descarte Consciente</strong> · CETI Ministro Petrônio Portela · 2026<br>
+      Desenvolvido com 💚 por estudantes comprometidos com o meio ambiente e a educação ambiental.
+    </p>
+  </div>
+</section>
+
+<section id="final">
+  <div class="final-icons">🌿 ♻️ 🌍 💚 🌱</div>
+  <h2>Pequenas ações geram<br><span>grandes mudanças</span></h2>
+  <p>Comece hoje. Recicle. Ensine. Inspire. Cada item no lugar certo faz diferença!</p>
+  <a href="#jogos" class="btn btn-primary pulse">🎮 Jogar agora!</a>
+</section>
+
+<div id="score-display">
+  <h4>MINHA PONTUAÇÃO</h4>
+  <div class="points" id="total-points">0</div>
+  <div class="cur-medal" id="cur-medal">🌱 Iniciante Verde</div>
+  <div class="cur-diff facil" id="cur-diff-badge">🟢 Fácil</div>
+  <div class="save-indicator">💾 salvo automaticamente</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== MOBILE MENU (DRAWER) =====
+function openMobileMenu(){
+  document.getElementById('mobileMenu').classList.add('open');
+  document.getElementById('menuOverlay').classList.add('open');
+  document.getElementById('hamburger').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeMobileMenu(){
+  document.getElementById('mobileMenu').classList.remove('open');
+  document.getElementById('menuOverlay').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+  document.body.style.overflow='';
+}
+// Active state on click
+document.querySelectorAll('.d-item').forEach(item=>{
+  item.addEventListener('click',function(){
+    document.querySelectorAll('.d-item').forEach(i=>i.classList.remove('d-active'));
+    this.classList.add('d-active');
+  });
+});
+// Swipe right to close
+(function(){
+  const drawer=document.getElementById('mobileMenu');
+  let startX=0;
+  drawer.addEventListener('touchstart',e=>{startX=e.touches[0].clientX},{passive:true});
+  drawer.addEventListener('touchmove',e=>{if(e.touches[0].clientX-startX>55)closeMobileMenu()},{passive:true});
+})();
+// Nav bar scroll effect
+(function(){
+  const nav=document.getElementById('mainNav');
+  if(!nav)return;
+  window.addEventListener('scroll',()=>{
+    if(window.scrollY>40){
+      nav.style.background='rgba(255,255,255,0.98)';
+      nav.style.boxShadow='0 4px 28px rgba(46,204,113,.18)';
+    } else {
+      nav.style.background='rgba(255,255,255,0.96)';
+      nav.style.boxShadow='0 4px 24px rgba(46,204,113,.10)';
+    }
+  },{passive:true});
+})();
+
+// ===== EQUIPE RIPPLE =====
+function moveRipple(e,card){
+  const rect=card.getBoundingClientRect();
+  const x=((e.clientX-rect.left)/rect.width*100).toFixed(1)+'%';
+  const y=((e.clientY-rect.top)/rect.height*100).toFixed(1)+'%';
+  card.style.setProperty('--mx',x);
+  card.style.setProperty('--my',y);
+}
+
+// ===== DEVICE ID (persistência por dispositivo) =====
+function getDeviceId(){
+  let id=localStorage.getItem('eco_device_id');
+  if(!id){
+    id='dev_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);
+    localStorage.setItem('eco_device_id',id);
+  }
+  return id;
+}
+const DEVICE_ID=getDeviceId();
+const SAVE_KEY='ecohelp_v3_'+DEVICE_ID.slice(0,12);
+
+function saveProgress(){
+  try{
+    const data={
+      pts:totalPoints,
+      diff:currentDiff,
+      missaoDailyKey:missaoDailyKey,
+      missaoDone:missaoDone,
+      certDownloaded:certDownloaded,
+      saved:Date.now()
+    };
+    localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+  }catch(e){}
+}
+
+function loadProgress(){
+  try{
+    const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}');
+    if(d.pts>0) totalPoints=d.pts;
+    if(d.diff) currentDiff=d.diff;
+    if(d.missaoDailyKey) missaoDailyKey=d.missaoDailyKey;
+    if(d.missaoDone) missaoDone=d.missaoDone;
+    if(d.certDownloaded) certDownloaded=d.certDownloaded;
+  }catch(e){}
+}
+
+// ===== ESTADO GLOBAL =====
+let totalPoints=0;
+let currentDiff='facil';
+let missaoDailyKey='';
+let missaoDone={};
+let certDownloaded=false;
+loadProgress();
+
+const DIFF_CONFIG={
+  facil:  {mult:1,   speedTime:40,dragCount:6, memPairs:4,label:'🟢 Fácil',  desc:'🟢 Fácil — Mais tempo, menos itens'},
+  medio:  {mult:1.5, speedTime:30,dragCount:8, memPairs:6,label:'🟡 Médio',  desc:'🟡 Médio — Tempo padrão, mais itens'},
+  dificil:{mult:2.5, speedTime:20,dragCount:10,memPairs:8,label:'🔴 Difícil',desc:'🔴 Difícil — Pouco tempo, pontuação dobrada!'}
+};
+
+function setDiff(d){
+  currentDiff=d;
+  document.querySelectorAll('.diff-btn').forEach(b=>b.classList.toggle('active',b.dataset.d===d));
+  const cfg=DIFF_CONFIG[d];
+  const desc=document.getElementById('diff-desc');
+  desc.textContent=cfg.desc;desc.className='diff-label '+d;
+  const badge=document.getElementById('cur-diff-badge');
+  badge.textContent=cfg.label;badge.className='cur-diff '+d;
+  saveProgress();
+  initDragGame();renderQuiz();initMemory();renderVF();initMissao();
+  document.getElementById('speed-item-area').innerHTML='';
+  document.getElementById('speed-timer').textContent='--';
+  speedRunning=false;clearInterval(speedInterval);
+  document.getElementById('speed-start-btn').textContent='▶ Iniciar Jogo';
+}
+
+(function applyLoadedDiff(){
+  document.querySelectorAll('.diff-btn').forEach(b=>b.classList.toggle('active',b.dataset.d===currentDiff));
+  const cfg=DIFF_CONFIG[currentDiff];
+  document.getElementById('diff-desc').textContent=cfg.desc;
+  document.getElementById('diff-desc').className='diff-label '+currentDiff;
+  document.getElementById('cur-diff-badge').textContent=cfg.label;
+  document.getElementById('cur-diff-badge').className='cur-diff '+currentDiff;
+})();
+
+function updateMedal(){
+  const m=document.getElementById('cur-medal');
+  if(totalPoints>=600) m.textContent='🦸 Super Eco-Herói';
+  else if(totalPoints>=300) m.textContent='🌎 Mestre Sustentável';
+  else if(totalPoints>=100) m.textContent='♻️ Guardião';
+  else m.textContent='🌱 Iniciante Verde';
+  document.getElementById('total-points').textContent=totalPoints;
+  saveProgress();
+  updateCertSection();
+}
+
+function addPoints(n){
+  const mult=DIFF_CONFIG[currentDiff].mult;
+  const earned=Math.round(n*mult);
+  totalPoints+=earned;
+  updateMedal();
+  const sd=document.getElementById('score-display');
+  sd.style.borderColor='#2ECC71';sd.style.boxShadow='0 0 20px rgba(46,204,113,.6)';
+  setTimeout(()=>{sd.style.borderColor='';sd.style.boxShadow='';},500);
+  return earned;
+}
+
+const PENALTY={facil:3,medio:8,dificil:15};
+function losePoints(label=''){
+  const lost=Math.round(DIFF_CONFIG[currentDiff].mult*PENALTY[currentDiff]);
+  totalPoints=Math.max(0,totalPoints-lost);
+  updateMedal();
+  const sd=document.getElementById('score-display');
+  sd.style.borderColor='#E74C3C';sd.style.boxShadow='0 0 20px rgba(231,76,60,.6)';
+  setTimeout(()=>{sd.style.borderColor='';sd.style.boxShadow='';},600);
+  showToast(`❌ ${label} −${lost} pts!`,'err');
+  return lost;
+}
+
+function showToast(msg,type='ok'){
+  const t=document.getElementById('toast');
+  t.innerHTML=(type==='ok'?'✅ ':'❌ ')+msg;
+  t.style.borderLeftColor=type==='ok'?'#2ECC71':'#E74C3C';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+function showGame(i){
+  document.querySelectorAll('.jogo-panel').forEach((p,j)=>p.classList.toggle('active',j===i));
+  document.querySelectorAll('.tab-btn').forEach((b,j)=>b.classList.toggle('active',j===i));
+}
+
+// ===== SVG LIXEIRA (memória) =====
+function makeBinSVG(color,label,icon){
+  const colors={
+    azul:   {body:'#2980B9',lid:'#1a6fa8',text:'#74d7ff'},
+    verde:  {body:'#27AE60',lid:'#1a7a40',text:'#7dffba'},
+    amarelo:{body:'#e0b400',lid:'#b8860b',text:'#ffe94d'},
+    vermelho:{body:'#C0392B',lid:'#922b21',text:'#ff9f9f'},
+    marrom: {body:'#8B4513',lid:'#5d2e0c',text:'#d4a57a'},
+    preto:  {body:'#2c2c3e',lid:'#1a1a2e',text:'#aaa'}
+  };
+  const c=colors[color]||colors.azul;
+  const stripe='rgba(255,255,255,0.3)';
+  return `<div class="mem-bin-svg">
+    <svg width="64" height="76" viewBox="0 0 64 76" xmlns="http://www.w3.org/2000/svg">
+      <rect x="22" y="2" width="20" height="8" rx="4" fill="${c.lid}"/>
+      <rect x="6" y="10" width="52" height="10" rx="5" fill="${c.lid}"/>
+      <path d="M10 20 L8 70 Q8 74 12 74 L52 74 Q56 74 56 70 L54 20 Z" fill="${c.body}"/>
+      <line x1="24" y1="26" x2="22" y2="68" stroke="${stripe}" stroke-width="3" stroke-linecap="round"/>
+      <line x1="32" y1="26" x2="32" y2="68" stroke="${stripe}" stroke-width="3" stroke-linecap="round"/>
+      <line x1="40" y1="26" x2="42" y2="68" stroke="${stripe}" stroke-width="3" stroke-linecap="round"/>
+      <text x="32" y="52" text-anchor="middle" font-size="18" fill="white" opacity="0.9">${icon}</text>
+    </svg>
+    <div class="mem-bin-name" style="color:${c.text}">${label}</div>
+  </div>`;
+}
+
+// ===== JOGO 1: DRAG =====
+const ALL_DRAG_ITEMS=[
+  {label:'📄 Jornal',type:'papel'},{label:'📦 Caixa',type:'papel'},{label:'📃 Folha A4',type:'papel'},
+  {label:'📰 Revista',type:'papel'},{label:'🗞️ Caderno',type:'papel'},
+  {label:'🍾 Garrafa vidro',type:'vidro'},{label:'🔵 Pote vidro',type:'vidro'},{label:'🪟 Vidro',type:'vidro'},
+  {label:'🥫 Lata alumínio',type:'metal'},{label:'⚙️ Tampinha',type:'metal'},{label:'🔩 Parafuso',type:'metal'},
+  {label:'🧴 Frasco plástico',type:'plastico'},{label:'🥤 Garrafa PET',type:'plastico'},{label:'🛍️ Sacola',type:'plastico'},{label:'🍶 Pote iogurte',type:'plastico'},
+  {label:'🍌 Casca banana',type:'organico'},{label:'☕ Borra café',type:'organico'},{label:'🍎 Resto comida',type:'organico'},{label:'🌿 Folha seca',type:'organico'},
+];
+let dragPoints=0,dragAcertos=0,dragErros=0;
+
+function initDragGame(){
+  dragPoints=0;dragAcertos=0;dragErros=0;
+  ['drag-points','drag-acertos','drag-erros'].forEach(id=>document.getElementById(id).textContent=0);
+  const fb=document.getElementById('drag-feedback');fb.className='feedback';fb.textContent='';
+  const area=document.getElementById('items-area');area.innerHTML='';
+  const count=DIFF_CONFIG[currentDiff].dragCount;
+  const shuffled=[...ALL_DRAG_ITEMS].sort(()=>Math.random()-.5).slice(0,count);
+  shuffled.forEach(item=>{
+    const el=document.createElement('div');
+    el.className='drag-item';el.draggable=true;el.dataset.type=item.type;
+    el.innerHTML=item.label;
+    el.addEventListener('dragstart',e=>{e.dataTransfer.setData('type',item.type);el.style.opacity='.5';});
+    el.addEventListener('dragend',()=>el.style.opacity='1');
+    area.appendChild(el);
+    addTouchDrag(el,item.type);
+  });
+}
+
+function allowDrop(e){e.preventDefault();e.currentTarget.classList.add('drag-over')}
+function dropItem(e,bin){
+  e.preventDefault();bin.classList.remove('drag-over');
+  const type=e.dataTransfer.getData('type');const accept=bin.dataset.accept;
+  const fb=document.getElementById('drag-feedback');
+  if(type===accept){
+    dragAcertos++;const earned=addPoints(20);dragPoints+=earned;
+    document.getElementById('drag-acertos').textContent=dragAcertos;
+    document.getElementById('drag-points').textContent=dragPoints;
+    fb.textContent=`🎉 Muito bem! +${earned} pontos!`;fb.className='feedback ok';
+    document.querySelectorAll('.drag-item').forEach(el=>{if(el.style.opacity==='0.5')el.remove();});
+    showToast(`Correto! +${earned} pts 🌱`);
+    if(document.getElementById('items-area').children.length===0){showToast('🎊 Rodada completa!');setTimeout(initDragGame,800);}
+  }else{
+    dragErros++;document.getElementById('drag-erros').textContent=dragErros;
+    losePoints('Lixeira errada!');
+    fb.textContent='❌ Lixeira errada!';fb.className='feedback err';
+    document.querySelectorAll('.drag-item').forEach(el=>el.style.opacity='1');
+  }
+}
+
+function addTouchDrag(el,type){
+  let clone;
+  el.addEventListener('touchstart',e=>{
+    const t=e.touches[0];clone=el.cloneNode(true);
+    clone.style.cssText=`position:fixed;z-index:9999;opacity:.8;pointer-events:none;left:${t.clientX-50}px;top:${t.clientY-20}px;min-width:100px;`;
+    document.body.appendChild(clone);
+  },{passive:true});
+  el.addEventListener('touchmove',e=>{
+    e.preventDefault();const t=e.touches[0];
+    if(clone){clone.style.left=(t.clientX-50)+'px';clone.style.top=(t.clientY-20)+'px';}
+    document.querySelectorAll('.bin').forEach(b=>{
+      const r=b.getBoundingClientRect();
+      b.classList.toggle('drag-over',t.clientX>=r.left&&t.clientX<=r.right&&t.clientY>=r.top&&t.clientY<=r.bottom);
+    });
+  },{passive:false});
+  el.addEventListener('touchend',e=>{
+    if(clone){clone.remove();clone=null;}
+    const t=e.changedTouches[0];
+    document.querySelectorAll('.bin').forEach(b=>{
+      const r=b.getBoundingClientRect();
+      if(t.clientX>=r.left&&t.clientX<=r.right&&t.clientY>=r.top&&t.clientY<=r.bottom){
+        b.classList.remove('drag-over');
+        if(type===b.dataset.accept){
+          dragAcertos++;const earned=addPoints(20);dragPoints+=earned;
+          document.getElementById('drag-acertos').textContent=dragAcertos;
+          document.getElementById('drag-points').textContent=dragPoints;
+          const fb=document.getElementById('drag-feedback');
+          fb.textContent=`🎉 +${earned} pts!`;fb.className='feedback ok';
+          el.remove();showToast(`Correto! +${earned} pts 🌱`);
+          if(document.getElementById('items-area').children.length===0){showToast('🎊 Rodada completa!');setTimeout(initDragGame,800);}
+        }else{
+          dragErros++;document.getElementById('drag-erros').textContent=dragErros;
+          losePoints('Lixeira errada!');
+          const fb=document.getElementById('drag-feedback');fb.textContent='❌ Lixeira errada!';fb.className='feedback err';
+        }
+      }
+    });
+    document.querySelectorAll('.bin').forEach(b=>b.classList.remove('drag-over'));
+  });
+}
+initDragGame();
+
+// ===== JOGO 2: QUIZ =====
+const ALL_QUIZ=[
+  {q:'Qual lixeira recebe vidro?',opts:['Azul','Verde','Vermelha','Amarela'],ans:1,exp:'🟢 Verde é para vidro!'},
+  {q:'Onde vai a garrafa PET?',opts:['Azul','Verde','Vermelha','Marrom'],ans:2,exp:'🔴 Vermelha é para plástico!'},
+  {q:'Papel e papelão vão para qual lixeira?',opts:['Amarela','Azul','Verde','Marrom'],ans:1,exp:'🔵 Azul é para papel!'},
+  {q:'Latas de alumínio vão para qual cor?',opts:['Vermelha','Azul','Amarela','Verde'],ans:2,exp:'🟡 Amarela é para metal!'},
+  {q:'Restos de comida vão para qual lixeira?',opts:['Vermelha','Marrom','Azul','Verde'],ans:1,exp:'🟤 Marrom é para orgânicos!'},
+  {q:'Onde descartar pilhas e baterias?',opts:['Lixo comum','Azul','Pontos especiais','Marrom'],ans:2,exp:'⚫ Descarte especial!'},
+  {q:'A caixa de leite (Tetra Pak) vai para qual lixeira?',opts:['Azul','Verde','Amarela','Nenhuma'],ans:0,exp:'🔵 Azul — é papel/papelão!'},
+  {q:'O que NÃO é reciclável?',opts:['Garrafa vidro','Jornal','Papel higiênico usado','Lata'],ans:2,exp:'❌ Papel higiênico usado não é reciclável!'},
+  {q:'Reciclar 1 ton de papel economiza quantas árvores?',opts:['2 árvores','17 árvores','50 árvores','100 árvores'],ans:1,exp:'🌳 17 árvores são salvas!'},
+  {q:'Qual material leva mais tempo para se decompor?',opts:['Papel (3 meses)','Vidro (4.000 anos)','Casca de fruta','Pano'],ans:1,exp:'⚗️ Vidro leva até 4.000 anos!'},
+  {q:'O Brasil recicla qual % do alumínio?',opts:['20%','47%','98%','70%'],ans:2,exp:'🏆 Brasil é líder mundial com ~98%!'},
+  {q:'Qual item NÃO vai na lixeira de plástico?',opts:['Garrafa PET','Pote de margarina','Espelho','Sacola plástica'],ans:2,exp:'🪞 Espelho vai no lixo comum!'},
+  {q:'Para que serve a compostagem?',opts:['Gerar energia','Produzir adubo','Filtrar água','Reciclar plástico'],ans:1,exp:'🌱 Transforma orgânicos em adubo!'},
+  {q:'Qual cor de lixeira representa o metal?',opts:['Verde','Azul','Vermelha','Amarela'],ans:3,exp:'🟡 Amarela é para metais!'},
+  {q:'Uma garrafa de vidro leva quanto para se decompor?',opts:['50 anos','400 anos','4.000 anos','100 anos'],ans:2,exp:'⚗️ Vidro: até 4.000 anos!'},
+];
+const HARD_QUIZ=[
+  {q:'Qual gás é reduzido ao reciclar alumínio?',opts:['Oxigênio','CO₂','Hidrogênio','Nitrogênio'],ans:1,exp:'🌍 Reciclar alumínio emite até 95% menos CO₂!'},
+  {q:'O que é logística reversa?',opts:['Reciclar em casa','Retorno pós-consumo ao fabricante','Transporte de lixo','Venda de recicláveis'],ans:1,exp:'♻️ Responsabilidade do fabricante!'},
+  {q:'Qual material NÃO pode ser reciclado infinitamente?',opts:['Alumínio','Vidro','Papel','Borracha'],ans:2,exp:'📄 Papel perde qualidade a cada reciclagem!'},
+];
+
+let quizPool=[],qIdx=0,qScore=0,qAnswered=false;
+function renderQuiz(){
+  qIdx=0;qScore=0;qAnswered=false;
+  quizPool=currentDiff==='dificil'?[...ALL_QUIZ.slice(5),...HARD_QUIZ].sort(()=>Math.random()-.5).slice(0,12)
+    :currentDiff==='medio'?[...ALL_QUIZ].sort(()=>Math.random()-.5).slice(0,10)
+    :[...ALL_QUIZ].sort(()=>Math.random()-.5).slice(0,8);
+  document.getElementById('qpbar').style.width='0%';renderQuizCard();
+}
+function renderQuizCard(){
+  const c=document.getElementById('quiz-content');
+  if(qIdx>=quizPool.length){
+    const pct=Math.round(qScore/quizPool.length*100);
+    const medal=pct>=90?'🥇 Ouro':pct>=70?'🥈 Prata':'🥉 Bronze';
+    const earned=addPoints(qScore*15);
+    c.innerHTML=`<div class="quiz-score-panel"><h3>Quiz concluído!</h3>
+      <p style="color:rgba(255,255,255,.8);font-size:1rem;margin:10px 0">${qScore}/${quizPool.length} corretas (${pct}%)</p>
+      <div class="medals"><div class="medal">${medal}</div><div class="medal">+${earned} pts</div></div>
+      <button class="btn-reset" onclick="renderQuiz()">🔄 Jogar novamente</button></div>`;
+    document.getElementById('qpbar').style.width='100%';return;
+  }
+  const q=quizPool[qIdx];
+  document.getElementById('qpbar').style.width=`${(qIdx/quizPool.length)*100}%`;
+  c.innerHTML=`<div class="question-card"><p>❓ ${qIdx+1}/${quizPool.length} — ${q.q}</p>
+    <div class="options">${q.opts.map((o,i)=>`<button class="option-btn" onclick="answerQuiz(${i})">${String.fromCharCode(65+i)}) ${o}</button>`).join('')}</div>
+    <p id="quiz-exp" style="color:rgba(255,255,255,.65);margin-top:10px;font-size:.8rem;min-height:18px"></p></div>`;
+}
+function answerQuiz(i){
+  if(qAnswered)return;qAnswered=true;
+  const q=quizPool[qIdx];
+  document.querySelectorAll('.option-btn').forEach((b,j)=>{b.disabled=true;
+    if(j===q.ans)b.classList.add('correct');else if(j===i&&i!==q.ans)b.classList.add('wrong');});
+  document.getElementById('quiz-exp').textContent=q.exp;
+  if(i===q.ans){qScore++;showToast('Correto! 🌱');}else{losePoints('Resposta errada!');}
+  setTimeout(()=>{qIdx++;qAnswered=false;renderQuizCard();},1700);
+}
+renderQuiz();
+
+// ===== JOGO 3: SPEED =====
+const ALL_SPEED=[
+  {label:'📄 Jornal',color:'azul'},{label:'📦 Caixa papelão',color:'azul'},{label:'📃 Papel A4',color:'azul'},
+  {label:'🍾 Garrafa vidro',color:'verde'},{label:'🔵 Pote vidro',color:'verde'},{label:'🪟 Vidro quebrado',color:'verde'},
+  {label:'🥫 Lata alumínio',color:'amarelo'},{label:'⚙️ Tampinha',color:'amarelo'},{label:'🔩 Parafuso',color:'amarelo'},
+  {label:'🧴 Frasco plástico',color:'vermelho'},{label:'🥤 Garrafa PET',color:'vermelho'},{label:'🛍️ Sacola plástica',color:'vermelho'},{label:'🍶 Pote iogurte',color:'vermelho'},
+  {label:'🍌 Casca banana',color:'marrom'},{label:'☕ Borra café',color:'marrom'},{label:'🍎 Maçã podre',color:'marrom'},{label:'🥦 Vegetal',color:'marrom'},
+];
+let speedRunning=false,speedTimer=0,speedScore=0,speedStreak=0,speedAcertos=0,speedInterval,curSpeedItem;
+
+function startSpeedGame(){
+  speedScore=0;speedStreak=0;speedAcertos=0;speedRunning=true;
+  speedTimer=DIFF_CONFIG[currentDiff].speedTime;
+  ['speed-score','speed-streak','speed-acertos'].forEach(id=>document.getElementById(id).textContent=0);
+  document.getElementById('speed-start-btn').textContent='🔄 Reiniciar';
+  document.getElementById('speed-timer').className='timer-display';
+  nextSpeedItem();clearInterval(speedInterval);
+  speedInterval=setInterval(()=>{
+    speedTimer--;
+    const td=document.getElementById('speed-timer');
+    td.textContent=speedTimer+'s';
+    if(speedTimer<=5)td.className='timer-display danger';
+    if(speedTimer<=0){
+      clearInterval(speedInterval);speedRunning=false;
+      const earned=addPoints(speedScore);
+      document.getElementById('speed-item-area').innerHTML=`<div class="speed-item"><p>⏰ Tempo esgotado!<br>${speedAcertos} itens separados · ${speedScore} pts · +${earned} pts ao total!</p></div>`;
+      document.getElementById('speed-start-btn').textContent='▶ Jogar novamente';
+      document.getElementById('speed-timer').textContent='0s';
+      document.getElementById('speed-timer').className='timer-display danger';
+    }
+  },1000);
+}
+function nextSpeedItem(){
+  if(!speedRunning)return;
+  curSpeedItem=ALL_SPEED[Math.floor(Math.random()*ALL_SPEED.length)];
+  const bins=Object.keys({azul:1,verde:1,amarelo:1,vermelho:1,marrom:1});
+  if(currentDiff!=='facil')bins.sort(()=>Math.random()-.5);
+  document.getElementById('speed-item-area').innerHTML=`<div class="speed-item">
+    <p style="font-size:1.3rem">${curSpeedItem.label}</p>
+    <div class="speed-bins">${bins.map(c=>`<button class="speed-bin s-${c}" onclick="speedAnswer('${c}')">${c.charAt(0).toUpperCase()+c.slice(1)}</button>`).join('')}</div>
+  </div>`;
+}
+function speedAnswer(color){
+  if(!speedRunning)return;
+  if(color===curSpeedItem.color){
+    speedStreak++;speedAcertos++;
+    const bonus=Math.min(speedStreak*3,30);speedScore+=10+bonus;
+    document.getElementById('speed-score').textContent=speedScore;
+    document.getElementById('speed-streak').textContent=speedStreak;
+    document.getElementById('speed-acertos').textContent=speedAcertos;
+    showToast(`🔥 +${10+bonus} pts! Sequência ${speedStreak}x`);
+  }else{speedStreak=0;document.getElementById('speed-streak').textContent=0;losePoints('Categoria errada!');}
+  nextSpeedItem();
+}
+
+// ===== JOGO 4: MEMÓRIA (com SVG lixeiras) =====
+const MEM_PAIRS_DATA=[
+  {item:'📄',itemLabel:'Jornal / Papel',    binColor:'azul',    binIcon:'📄',binName:'Azul'},
+  {item:'🍾',itemLabel:'Garrafa de Vidro',  binColor:'verde',   binIcon:'🍾',binName:'Verde'},
+  {item:'🥫',itemLabel:'Lata de Alumínio',  binColor:'amarelo', binIcon:'🥫',binName:'Amarela'},
+  {item:'🥤',itemLabel:'Garrafa PET',       binColor:'vermelho',binIcon:'🥤',binName:'Vermelha'},
+  {item:'🍌',itemLabel:'Resto Orgânico',    binColor:'marrom',  binIcon:'🍂',binName:'Marrom'},
+  {item:'🔋',itemLabel:'Pilha / Bateria',   binColor:'preto',   binIcon:'⚠️',binName:'Especial'},
+  {item:'📦',itemLabel:'Caixa Papelão',     binColor:'azul',    binIcon:'📦',binName:'Azul'},
+  {item:'🧴',itemLabel:'Frasco Plástico',   binColor:'vermelho',binIcon:'🧴',binName:'Vermelha'},
+];
+let memFlipped=[],memMatched=0,memMoves=0,memPts=0,memLocked=false;
+
+function initMemory(){
+  memFlipped=[];memMatched=0;memMoves=0;memPts=0;memLocked=false;
+  ['mem-pts','mem-moves','mem-pairs'].forEach(id=>document.getElementById(id).textContent=0);
+  const count=DIFF_CONFIG[currentDiff].memPairs;
+  const pool=MEM_PAIRS_DATA.slice(0,count);
+  const cards=[];
+  pool.forEach((p,i)=>{
+    cards.push({pairId:i,type:'item',frontHTML:`<div class="mem-item-emoji">${p.item}</div><div class="mem-item-label">${p.itemLabel}</div>`});
+    cards.push({pairId:i,type:'bin', frontHTML:makeBinSVG(p.binColor,p.binName,p.binIcon)});
+  });
+  cards.sort(()=>Math.random()-.5);
+  const isMobile=window.innerWidth<500;
+  const cols=isMobile?4:4;
+  const grid=document.getElementById('mem-grid');
+  grid.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+  grid.innerHTML='';
+  cards.forEach((card,idx)=>{
+    const el=document.createElement('div');
+    el.className='mem-card';el.dataset.pairid=card.pairId;el.dataset.idx=idx;
+    el.innerHTML=`<div class="mem-card-inner">
+      <div class="mem-face mem-back-face">♻️</div>
+      <div class="mem-face mem-front-face">${card.frontHTML}</div>
+    </div>`;
+    el.addEventListener('click',()=>flipMemCard(el));
+    grid.appendChild(el);
+  });
+}
+function flipMemCard(el){
+  if(memLocked||el.classList.contains('flipped')||el.classList.contains('matched'))return;
+  el.classList.add('flipped');memFlipped.push(el);
+  if(memFlipped.length===2){
+    memLocked=true;memMoves++;document.getElementById('mem-moves').textContent=memMoves;
+    const[a,b]=memFlipped;
+    if(a.dataset.pairid===b.dataset.pairid&&a!==b){
+      a.classList.add('matched');b.classList.add('matched');
+      memMatched++;memPts+=30;
+      const earned=addPoints(30);
+      document.getElementById('mem-pairs').textContent=memMatched;
+      document.getElementById('mem-pts').textContent=memPts;
+      showToast(`✅ Par encontrado! +${earned} pts`);
+      memFlipped=[];memLocked=false;
+      const total=DIFF_CONFIG[currentDiff].memPairs;
+      if(memMatched>=total){
+        const bonus=memMoves<=total*2?100:50;
+        const earned2=addPoints(bonus);
+        setTimeout(()=>showToast(`🏆 Completo em ${memMoves} jogadas! +${earned2} pts bônus!`),400);
+      }
+    }else{
+      losePoints('Par errado!');
+      setTimeout(()=>{a.classList.remove('flipped');b.classList.remove('flipped');memFlipped=[];memLocked=false;},900);
+    }
+  }
+}
+initMemory();
+
+// ===== JOGO 5: VF =====
+const ALL_VF=[
+  {s:'Papel higiênico usado é reciclável.',ans:false,exp:'❌ Não — vai no lixo comum.'},
+  {s:'A lata de alumínio vai na lixeira amarela.',ans:true,exp:'✅ Correto! Amarela = metal.'},
+  {s:'Vidro pode ser reciclado infinitamente.',ans:true,exp:'✅ Sim! 100% reciclável sem perda.'},
+  {s:'A garrafa PET vai na lixeira verde.',ans:false,exp:'❌ PET é plástico — lixeira vermelha!'},
+  {s:'Restos de comida podem ser compostados.',ans:true,exp:'✅ Sim! Compostagem cria adubo.'},
+  {s:'Pilhas comuns vão no lixo reciclável.',ans:false,exp:'❌ Pilhas têm descarte especial.'},
+  {s:'O Brasil recicla quase 100% do alumínio.',ans:true,exp:'✅ Líder mundial em reciclagem de alumínio!'},
+  {s:'Papel molhado pode ser reciclado.',ans:false,exp:'❌ Papel molhado/gorduroso não pode.'},
+  {s:'Espelho vai na lixeira de vidro.',ans:false,exp:'❌ Espelhos têm revestimento especial.'},
+  {s:'A caixa de leite vai na lixeira azul.',ans:true,exp:'✅ Tetra Pak = papel/papelão.'},
+  {s:'1 tonelada de papel reciclado salva 17 árvores.',ans:true,exp:'✅ Correto!'},
+  {s:'Plástico pode ser reciclado infinitamente.',ans:false,exp:'❌ Plástico degrada a cada reciclagem.'},
+  {s:'Caixa de pizza gordurosa pode ser reciclada.',ans:false,exp:'❌ Gordura contamina o papel.'},
+  {s:'Vidro tem decomposição de 4.000 anos.',ans:true,exp:'✅ Por isso reciclar vidro é essencial!'},
+];
+let vfPool=[],vfIdx=0,vfPts=0,vfStreak=0,vfAnswered=false;
+function renderVF(){
+  vfIdx=0;vfPts=0;vfStreak=0;vfAnswered=false;
+  const count=currentDiff==='facil'?8:currentDiff==='medio'?12:ALL_VF.length;
+  vfPool=[...ALL_VF].sort(()=>Math.random()-.5).slice(0,count);
+  document.getElementById('vfbar').style.width='0%';
+  document.getElementById('vf-pts').textContent=0;
+  document.getElementById('vf-streak').textContent=0;
+  renderVFCard();
+}
+function renderVFCard(){
+  const c=document.getElementById('vf-content');
+  if(vfIdx>=vfPool.length){
+    const earned=addPoints(vfPts);
+    c.innerHTML=`<div class="quiz-score-panel"><h3>Rodada concluída!</h3>
+      <p style="color:rgba(255,255,255,.8);margin:10px 0">Você acertou ${vfPts/10} de ${vfPool.length}!</p>
+      <div class="medals"><div class="medal">+${earned} pts</div><div class="medal">🔥 Seq: ${vfStreak}</div></div>
+      <button class="btn-reset" onclick="renderVF()">🔄 Jogar novamente</button></div>`;
+    document.getElementById('vfbar').style.width='100%';return;
+  }
+  const q=vfPool[vfIdx];
+  document.getElementById('vfbar').style.width=`${(vfIdx/vfPool.length)*100}%`;
+  c.innerHTML=`<div class="vf-card"><p>${vfIdx+1}/${vfPool.length} — "${q.s}"</p>
+    <div class="vf-btns">
+      <button class="vf-btn vf-v" onclick="answerVF(true)">✅ Verdadeiro</button>
+      <button class="vf-btn vf-f" onclick="answerVF(false)">❌ Falso</button>
+    </div>
+    <p id="vf-exp" style="color:rgba(255,255,255,.65);margin-top:12px;font-size:.8rem;min-height:18px"></p></div>`;
+}
+function answerVF(answer){
+  if(vfAnswered)return;vfAnswered=true;
+  const q=vfPool[vfIdx];const btns=document.querySelectorAll('.vf-btn');
+  btns.forEach(b=>b.disabled=true);
+  if(answer===q.ans){
+    vfStreak++;vfPts+=10;const bonus=vfStreak>=3?5:0;vfPts+=bonus;
+    document.getElementById('vf-pts').textContent=vfPts;
+    document.getElementById('vf-streak').textContent=vfStreak;
+    (answer?btns[0]:btns[1]).classList.add('correct');
+    showToast(`Correto! +10${bonus?` +${bonus} bônus`:''} 🌱`);
+  }else{
+    vfStreak=0;document.getElementById('vf-streak').textContent=0;
+    (answer?btns[0]:btns[1]).classList.add('wrong');
+    (answer?btns[1]:btns[0]).classList.add('correct');
+    losePoints('Resposta errada!');
+  }
+  document.getElementById('vf-exp').textContent=q.exp;
+  setTimeout(()=>{vfIdx++;vfAnswered=false;renderVFCard();},1700);
+}
+renderVF();
+
+// ===== JOGO 6: MISSÃO DIÁRIA (5 por dia, troca à meia-noite, anti-trapaça) =====
+const ALL_MISSOES=[
+  {icon:'🌿',text:'Recicle 5 itens em casa hoje',pts:50,key:'m1'},
+  {icon:'💧',text:'Feche a torneira ao escovar os dentes',pts:30,key:'m2'},
+  {icon:'🛍️',text:'Use uma sacola reutilizável nas compras',pts:40,key:'m3'},
+  {icon:'💡',text:'Desligue aparelhos em standby por 1 dia',pts:35,key:'m4'},
+  {icon:'🚲',text:'Escolha transporte sustentável hoje',pts:45,key:'m5'},
+  {icon:'🌱',text:'Inicie uma composteira em casa',pts:60,key:'m6'},
+  {icon:'📚',text:'Ensine reciclagem para alguém',pts:40,key:'m7'},
+  {icon:'🍃',text:'Evite desperdício de alimentos hoje',pts:35,key:'m8'},
+  {icon:'♻️',text:'Separe o lixo corretamente por 3 dias',pts:70,key:'m9'},
+  {icon:'🔋',text:'Leve pilhas velhas para descarte correto',pts:50,key:'m10'},
+  {icon:'🚿',text:'Tome banho mais curto hoje (menos 5 min)',pts:30,key:'m11'},
+  {icon:'🌍',text:'Compartilhe 1 dica ambiental nas redes',pts:25,key:'m12'},
+  {icon:'🥗',text:'Reduza o consumo de carne hoje',pts:35,key:'m13'},
+  {icon:'🕯️',text:'Apague todas as luzes ao sair de um cômodo',pts:20,key:'m14'},
+  {icon:'🧴',text:'Reaproveite uma embalagem hoje',pts:30,key:'m15'},
+];
+
+function getTodayKey(){
+  const now=new Date();
+  return `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+}
+
+function getDailyPool(){
+  const todayKey=getTodayKey();
+  // Se o dia mudou, reseta as missões
+  if(missaoDailyKey!==todayKey){
+    missaoDailyKey=todayKey;
+    missaoDone={};
+  }
+  // Deterministic daily seed
+  let seed=0;
+  for(let i=0;i<todayKey.length;i++) seed+=todayKey.charCodeAt(i);
+  const seeded=[...ALL_MISSOES].sort((a,b)=>{
+    const ha=simpleHash(seed+a.key);
+    const hb=simpleHash(seed+b.key);
+    return ha-hb;
+  });
+  return seeded.slice(0,5);
+}
+
+function simpleHash(str){
+  let h=0;
+  const s=String(str);
+  for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0;}
+  return h;
+}
+
+// Anti-trapaça: captcha simples
+let currentVerifyKey=null;
+let captchaCode='';
+
+function generateCaptcha(){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code='';
+  for(let i=0;i<5;i++) code+=chars[Math.floor(Math.random()*chars.length)];
+  return code;
+}
+
+function openVerifyModal(key){
+  currentVerifyKey=key;
+  captchaCode=generateCaptcha();
+  const m=ALL_MISSOES.find(x=>x.key===key);
+  document.getElementById('modal-title').textContent=`${m?m.icon:''} Confirmar missão`;
+  document.getElementById('modal-desc').textContent=`"${m?m.text:''}" — Para confirmar, digite o código abaixo:`;
+  document.getElementById('captcha-display').textContent=captchaCode;
+  document.getElementById('captcha-input').value='';
+  document.getElementById('verifyModal').classList.add('open');
+  setTimeout(()=>document.getElementById('captcha-input').focus(),100);
+}
+
+function closeVerifyModal(){
+  document.getElementById('verifyModal').classList.remove('open');
+  currentVerifyKey=null;captchaCode='';
+}
+
+function confirmMissao(){
+  const input=document.getElementById('captcha-input').value.trim().toUpperCase();
+  if(input!==captchaCode){
+    document.getElementById('captcha-input').style.borderColor='#E74C3C';
+    document.getElementById('captcha-input').value='';
+    document.getElementById('captcha-display').textContent='Código errado! '+generateCaptcha();
+    captchaCode=document.getElementById('captcha-display').textContent.split(' ').pop();
+    return;
+  }
+  if(!currentVerifyKey){closeVerifyModal();return;}
+  const key=currentVerifyKey;
+  closeVerifyModal();
+  missaoDone[key]=true;
+  const m=ALL_MISSOES.find(x=>x.key===key);
+  if(m){
+    const earned=addPoints(m.pts);
+    showToast(`${m.icon} Missão concluída! +${earned} pts`);
+  }
+  saveProgress();
+  renderMissao();
+}
+
+function initMissao(){renderMissao();}
+
+function renderMissao(){
+  const pool=getDailyPool();
+  const done=pool.filter(m=>missaoDone[m.key]).length;
+  const total=pool.length;
+  const pct=Math.round(done/total*100);
+
+  // Tempo até meia-noite
+  const now=new Date();
+  const midnight=new Date(now);
+  midnight.setHours(24,0,0,0);
+  const diff=midnight-now;
+  const hh=Math.floor(diff/3600000);
+  const mm=Math.floor((diff%3600000)/60000);
+
+  document.getElementById('missao-content').innerHTML=`<div class="missao-card">
+    <h4>🎯 Desafios de Hoje — ${done}/${total} completos</h4>
+    <div class="missao-day-badge"><span>📅 ${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})}</span></div>
+    <div class="missao-progress"><div class="missao-progress-bar" style="width:${pct}%"></div></div>
+    <p>Toque para confirmar cada missão realizada. Um código de verificação é exigido!</p>
+    <div class="missao-list">${pool.map(m=>`
+      <div class="missao-item ${missaoDone[m.key]?'done':'clickable'}" ${!missaoDone[m.key]?`onclick="openVerifyModal('${m.key}')"`:''}>
+        <div class="mi-icon">${m.icon}</div>
+        <div class="mi-text">${m.text}</div>
+        <div class="mi-pts">${missaoDone[m.key]?'✅':'+'+Math.round(m.pts*DIFF_CONFIG[currentDiff].mult)+' pts'}</div>
+      </div>`).join('')}</div>
+    ${done===total?`<div style="text-align:center;color:#7dffba;font-weight:800;font-size:1.05rem;margin-top:8px">🏅 Missão do dia completa! Parabéns!</div>`:''}
+    <div class="missao-cooldown">⏰ Novas missões em: ${hh}h ${mm}min</div>
+  </div>`;
+}
+initMissao();
+
+// ===== UPLOAD COMPROVANTE =====
+function handleUpload(input, previewId, statusId){
+  const file=input.files[0];
+  if(!file) return;
+  const preview=document.getElementById(previewId);
+  const status=document.getElementById(statusId);
+  const fname=preview.querySelector('.upload-filename');
+
+  fname.textContent=file.name+' ('+Math.round(file.size/1024)+' KB)';
+  status.textContent='✅ Comprovante anexado com sucesso!';
+  status.className='upload-status ok';
+
+  if(file.type.startsWith('image/')){
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const img=preview.querySelector('img');
+      img.src=e.target.result;
+      preview.style.display='block';
+    };
+    reader.readAsDataURL(file);
+  }else{
+    // PDF — just show filename, no image preview
+    preview.style.display='block';
+    preview.querySelector('img').style.display='none';
+  }
+}
+
+const CERT_THRESHOLD=500;
+
+function updateCertSection(){
+  const area=document.getElementById('cert-area');
+  if(!area)return;
+  const pct=Math.min(100,Math.round(totalPoints/CERT_THRESHOLD*100));
+  if(totalPoints<CERT_THRESHOLD){
+    area.innerHTML=`<div class="cert-locked">
+      <h3>🔒 Certificado Bloqueado</h3>
+      <p>Você está indo bem! Alcance <strong>500 pontos</strong> para desbloquear seu Certificado Digital de Eco-Herói!</p>
+      <div class="cert-pts-label">${totalPoints} / ${CERT_THRESHOLD} pontos (${pct}%)</div>
+      <div class="cert-progress-wrap"><div class="cert-progress-bar" style="width:${pct}%"></div></div>
+      <p style="color:rgba(255,255,255,.6);font-size:.85rem">Continue jogando nos mini-jogos! Cada acerto vale pontos 🌱</p>
+    </div>`;
+  }else{
+    area.innerHTML=`<div class="cert-unlocked">
+      <h3>🎉 Certificado Desbloqueado!</h3>
+      <p>Parabéns! Você atingiu <strong>${totalPoints} pontos</strong> e provou que é um verdadeiro Eco-Herói!</p>
+      <button class="btn-cert" onclick="downloadCertificate()">⬇️ Baixar Certificado PNG</button>
+    </div>`;
+  }
+}
+
+function downloadCertificate(){
+  const canvas=document.getElementById('certCanvas');
+  const ctx=canvas.getContext('2d');
+  const W=1200,H=848;
+  ctx.clearRect(0,0,W,H);
+
+  // Background
+  const bg=ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,'#0A3D1A');bg.addColorStop(0.5,'#1A6B35');bg.addColorStop(1,'#0A3D1A');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+
+  // Outer border
+  ctx.strokeStyle='#F1C40F';ctx.lineWidth=10;ctx.strokeRect(24,24,W-48,H-48);
+  ctx.strokeStyle='rgba(241,196,15,0.35)';ctx.lineWidth=3;ctx.strokeRect(40,40,W-80,H-80);
+
+  // Decorative corner elements
+  const corners=[[60,60],[W-60,60],[60,H-60],[W-60,H-60]];
+  const cornerEmojis=['🌿','🌿','🌿','🌿'];
+  corners.forEach(([x,y],i)=>{
+    ctx.font='32px serif';ctx.fillStyle='#F1C40F';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(cornerEmojis[i],x,y);
+  });
+
+  // Header band
+  const headerGrad=ctx.createLinearGradient(60,60,W-60,120);
+  headerGrad.addColorStop(0,'rgba(46,204,113,0.15)');
+  headerGrad.addColorStop(0.5,'rgba(46,204,113,0.25)');
+  headerGrad.addColorStop(1,'rgba(46,204,113,0.15)');
+  ctx.fillStyle=headerGrad;ctx.fillRect(60,60,W-120,90);
+
+  ctx.fillStyle='#F1C40F';
+  ctx.font='bold 18px Arial, sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('🌱  ECOHELP — PLATAFORMA INTELIGENTE DE RECICLAGEM  🌱',W/2,105);
+
+  // Seal circle
+  ctx.beginPath();
+  ctx.arc(W/2,260,90,0,Math.PI*2);
+  ctx.fillStyle='rgba(46,204,113,0.15)';ctx.fill();
+  ctx.strokeStyle='#F1C40F';ctx.lineWidth=4;ctx.stroke();
+  ctx.font='72px serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('🏆',W/2,260);
+
+  // Title
+  ctx.fillStyle='#ffffff';
+  ctx.font='bold 54px Georgia, serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText('Certificado de Conclusão',W/2,390);
+
+  // Subtitle
+  ctx.fillStyle='rgba(255,255,255,0.65)';
+  ctx.font='22px Arial, sans-serif';
+  ctx.fillText('Este certificado é orgulhosamente concedido a',W/2,445);
+
+  // Recipient
+  ctx.fillStyle='#F1C40F';
+  ctx.font='bold 38px Georgia, serif';
+  ctx.fillText('Eco-Herói EcoHelp',W/2,502);
+
+  // Underline
+  ctx.strokeStyle='rgba(241,196,15,0.6)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(320,522);ctx.lineTo(880,522);ctx.stroke();
+
+  // Description
+  ctx.fillStyle='rgba(255,255,255,0.82)';
+  ctx.font='19px Arial, sans-serif';
+  ctx.fillText('por completar os desafios da Plataforma EcoHelp e demonstrar',W/2,558);
+  ctx.fillText('excelência em educação ambiental, reciclagem e sustentabilidade.',W/2,585);
+
+  // Score badge
+  ctx.fillStyle='rgba(241,196,15,0.12)';
+  roundRect(ctx,W/2-130,610,260,64,16);ctx.fill();
+  ctx.strokeStyle='#F1C40F';ctx.lineWidth=2;
+  roundRect(ctx,W/2-130,610,260,64,16);ctx.stroke();
+  ctx.fillStyle='#F1C40F';ctx.font='bold 24px Arial, sans-serif';
+  ctx.fillText(`⭐  ${totalPoints} Pontos  ⭐`,W/2,642);
+
+  // Date + cert ID
+  const now=new Date();
+  const dateStr=now.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+  const certId='ECO-'+now.getFullYear()+'-'+String(totalPoints).padStart(5,'0')+'-'+DEVICE_ID.slice(4,8).toUpperCase();
+  ctx.fillStyle='rgba(255,255,255,0.45)';ctx.font='15px Arial, sans-serif';
+  ctx.fillText(dateStr+'  |  '+certId,W/2,700);
+
+  // Footer emoji row
+  ctx.font='28px serif';
+  const footerEmojis=['🌱','♻️','🌍','💚','🌿','♻️','🌱'];
+  footerEmojis.forEach((e,i)=>{
+    ctx.fillText(e,W/2-168+i*56,748);
+  });
+
+  ctx.fillStyle='rgba(255,255,255,0.35)';ctx.font='13px Arial, sans-serif';
+  ctx.fillText('ecohelp.com.br — Transformando lixo em consciência',W/2,790);
+
+  // Download
+  const link=document.createElement('a');
+  link.download='certificado-ecohelp.png';
+  link.href=canvas.toDataURL('image/png',1.0);
+  link.click();
+  certDownloaded=true;
+  saveProgress();
+  showToast('🎓 Certificado baixado com sucesso!');
+}
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);ctx.lineTo(x+w,y+h-r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);ctx.lineTo(x+r,y+h);
+  ctx.arcTo(x,y+h,x,y,r);ctx.lineTo(x,y+r);
+  ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+
+// init
+updateMedal();
+updateCertSection();
+
+// Responsive memory grid
+window.addEventListener('resize',()=>{
+  if(document.getElementById('mem-grid').children.length>0){
+    document.getElementById('mem-grid').style.gridTemplateColumns='repeat(4,1fr)';
+  }
+});
+
+// Verifica troca de dia a cada minuto
+setInterval(()=>{
+  const todayKey=getTodayKey();
+  if(missaoDailyKey!==todayKey){
+    missaoDailyKey=todayKey;
+    missaoDone={};
+    saveProgress();
+    renderMissao();
+    showToast('🌅 Novas missões diárias disponíveis!');
+  }
+},60000);
+
+// Captcha input enter key
+document.getElementById('captcha-input').addEventListener('keydown',e=>{
+  if(e.key==='Enter') confirmMissao();
+});
+
+// Close modal on overlay click
+document.getElementById('verifyModal').addEventListener('click',function(e){
+  if(e.target===this) closeVerifyModal();
+});
+</script>
+</body>
+</html>
